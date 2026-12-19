@@ -128,7 +128,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 <p class="note">Sayyora kattaligi = qiymat · halqa = 100%+ foyda · nur = bugungi o'zgarish</p>
 </section>
 <style>
-#gHud{right:20px;top:86px;width:min(340px,calc(100% - 40px));max-height:calc(100% - 110px);display:flex;flex-direction:column;overflow-y:auto}
+#gHud{right:20px;top:86px;width:min(340px,calc(100% - 40px));max-height:calc(100% - 110px);display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden}
 #gHud h2{margin:2px 0 4px;font:900 24px Orbitron,sans-serif;letter-spacing:.14em;color:var(--hc)}
 .scroll-y{overflow-y:auto;min-height:0}
 @media (max-width:700px){#gHud{left:12px;right:12px;top:auto;bottom:12px;width:auto;max-height:46vh;padding:14px 16px}#gHud h2{font-size:20px}}
@@ -188,12 +188,16 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 .hud,#deep{background-image:linear-gradient(90deg,transparent,var(--hc,#3ad8ff),transparent),repeating-linear-gradient(0deg,rgba(120,220,255,.045) 0 1px,transparent 1px 3px),linear-gradient(160deg,rgba(58,216,255,.08),transparent 40%);background-size:38% 2px,auto,auto;background-repeat:no-repeat,repeat,no-repeat;background-position:-45% 0,0 0,0 0;animation:edgeRun 6s linear infinite;box-shadow:0 0 0 1px rgba(58,216,255,.08) inset,0 0 30px rgba(58,216,255,.12)}
 @keyframes edgeRun{to{background-position:145% 0,0 0,0 0}}
 .lb.tag{padding:5px 9px 6px;border:1px solid currentColor;background:rgba(3,10,22,.78);box-shadow:0 0 14px rgba(58,216,255,.18);text-align:left}
-.lb.tag::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:20px;background:linear-gradient(currentColor,transparent);opacity:.8}
+.lb.tag::after{content:"";position:absolute;left:50%;bottom:100%;width:1px;height:16px;background:linear-gradient(transparent,currentColor);opacity:.8}
+.lb.tag.mini{padding:0;border-color:transparent;background:none;box-shadow:none}
+.lb.tag.mini::after,.lb.tag.mini::before,.lb.tag.mini>span,.lb.tag.mini .sp,.lb.tag.mini i{display:none}
+.lb.tag.mini b{font-size:11px;opacity:.85;justify-content:center}
 .lb.tag::before{content:"";position:absolute;left:-1px;top:-1px;width:7px;height:7px;border-left:2px solid #fff;border-top:2px solid #fff;opacity:.7}
 .lb.tag b{font-size:12px;display:flex;gap:8px;align-items:center;justify-content:space-between}
 .lb.tag i{font:600 10.5px Orbitron,sans-serif;font-style:normal;letter-spacing:.04em;text-shadow:none}
 .lb.tag .sp{display:block;margin-top:3px}
 .up2{color:#45f0a8}.dn2{color:#ff7a5c}
+.row i.kt{display:inline;width:auto;height:auto;border-radius:0;background:none;box-shadow:none;margin:0 0 0 8px;font:600 11px Orbitron,sans-serif;font-style:normal}
 .row{position:relative}
 .row em{position:absolute;left:0;bottom:0;height:2px;background:currentColor;box-shadow:0 0 8px currentColor;opacity:.85}
 .adv{margin:12px 0 4px;padding:10px 12px;font-size:14px!important;border:1px solid rgba(69,240,168,.35);background:rgba(69,240,168,.06);font-size:15px;line-height:1.4}
@@ -263,7 +267,7 @@ const VIS={go:{hex:0x3ad8ff,css:'#3ad8ff',pos:[-72,0,8],tilt:.42},bn:{hex:0xc08b
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let G,totSom,USD=12000,TARIX=[];
 function spark(it){const h=it.hist;if(!h||!h.c||h.c.length<3)return'';const c=h.c.slice(-14),lo=Math.min(...c),hi=Math.max(...c),w=64,ht=16;const pts=c.map((v,i)=>`${(i/(c.length-1)*w).toFixed(1)},${(ht-(v-lo)/((hi-lo)||1)*ht).toFixed(1)}`).join(' ');const up=c[c.length-1]>=c[0];return `<svg class="sp" width="${w}" height="${ht+2}" viewBox="0 -1 ${w} ${ht+2}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${up?'#45f0a8':'#ff7a5c'}" stroke-width="1.5"/></svg>`}
-function kunTag(it){return it.kun==null?'':`<i class="${it.kun>=0?'up2':'dn2'}">${it.kun>=0?'▲':'▼'}${Math.abs(it.kun).toFixed(1)}%</i>`}
+function kunTag(it){return it.kun==null?'':`<i class="kt ${it.kun>=0?'up2':'dn2'}">${it.kun>=0?'▲':'▼'}${Math.abs(it.kun).toFixed(1)}%</i>`}
 function advice(g){
   const L=[],it=t=>g.items.find(x=>x.t===t),tot=g.items.reduce((a,b)=>a+b.v,0),sh=x=>x?x.v/tot*100:0;
   if(g.id==='bn'){
@@ -399,10 +403,10 @@ G.forEach((g,gi)=>{
 
 /* ---------- labels ---------- */
 const LB=[];
-function addLabel(html,obj,lv,cls,color,dy){const el=document.createElement('div');el.className='lb '+(cls||'');el.style.color=color;el.innerHTML=html;$('labels').appendChild(el);LB.push({el,obj,lv,dy:dy||0});return el}
+function addLabel(html,obj,lv,cls,color,dy,it){const el=document.createElement('div');el.className='lb '+(cls||'');el.style.color=color;el.innerHTML=html;$('labels').appendChild(el);LB.push({el,obj,lv,dy:dy||0,it});if(it)it.lbl=el;return el}
 G.forEach((g,gi)=>{
   addLabel(`<b>${esc(g.name)}</b><span>${g.cur==='$'?usd(g.tot):fmt(g.tot)+" so'm"} · ${Math.round(g.share*100)}%</span>`,g.grp,o=>o.lv==='u',"big",g.css,-60);
-  g.items.forEach(it=>addLabel(`<b><span style="color:inherit">${esc(it.t)}</span>${kunTag(it)}</b><span>${g.cur==='$'?usd(it.v):fmt(it.v)}${it.p!=null?` · ${it.p>=0?'+':''}${it.p.toFixed(1)}%`:''}</span>${spark(it)}`,it.mesh,o=>o.lv==='g'&&o.g===gi,'tag',g.css,-44));
+  g.items.forEach(it=>addLabel(`<b><span style="color:inherit">${esc(it.t)}</span>${kunTag(it)}</b><span>${g.cur==='$'?usd(it.v):fmt(it.v)}${it.p!=null?` · ${it.p>=0?'+':''}${it.p.toFixed(1)}%`:''}</span>${spark(it)}`,it.mesh,o=>o.lv==='g'&&o.g===gi,'tag mini',g.css,26,it));
 });
 
 /* ---------- camera ---------- */
@@ -564,6 +568,7 @@ let down=null,last=null,mx=0,my=0;
 cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};last={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{
   mx=e.clientX/W*2-1;my=e.clientY/H*2-1;
+  if(st.lv==='g'&&!fl&&!down&&e.pointerType!=='touch'){pt.set(mx,-my);ray.setFromCamera(pt,C);const hh=ray.intersectObjects(pHits.filter(m=>m.userData.g===st.g),false)[0];const it=hh?G[hh.object.userData.g].items[hh.object.userData.k]:null;if(it!==HOV){if(HOV&&HOV.lbl)HOV.lbl.classList.add('mini');HOV=it;if(it&&it.lbl)it.lbl.classList.remove('mini');cv.style.cursor=it?'pointer':''}}
   if(down&&!fl){cam.th-=(e.clientX-last.x)*.005;cam.ph=Math.max(.35,Math.min(1.55,cam.ph-(e.clientY-last.y)*.004));last={x:e.clientX,y:e.clientY}}
   if(!MOB)['pL','pR'].forEach(id=>{$(id).style.setProperty('--ry',(mx*7)+'deg');$(id).style.setProperty('--rx',(-my*5)+'deg')});
 });
@@ -589,7 +594,7 @@ document.addEventListener('click',e=>{
 addEventListener('keydown',e=>{if(e.key==='Escape')back()});
 
 /* ---------- loop ---------- */
-const v3=new THREE.Vector3();let prev=performance.now();
+const v3=new THREE.Vector3(),v4=new THREE.Vector3();let HOV=null;let prev=performance.now();
 function frame(now){
   const dt=Math.min(.05,(now-prev)/1000);prev=now;
   G.forEach((g,gi)=>{
@@ -611,7 +616,7 @@ function frame(now){
   for(const l of LB){
     const on=l.lv(st)&&!fl;l.obj.getWorldPosition(v3);v3.project(C);
     const vis=on&&v3.z<1;l.el.classList.toggle('hide',!vis);
-    if(vis)l.el.style.transform=`translate(${(v3.x*.5+.5)*W}px,${(-v3.y*.5+.5)*H+l.dy}px) translate(-50%,-50%)`;
+    if(vis){const off=l.it?l.dy*.4+Math.min(160,l.it.sz*H*.96/Math.max(1,C.position.distanceTo(l.obj.getWorldPosition(v4)))):l.dy;l.el.style.transform=`translate(${(v3.x*.5+.5)*W}px,${(-v3.y*.5+.5)*H+off}px) translate(-50%,${l.it?'0':'-50%'})`}
   }
   if(st.lv==='p'&&!fl&&!$('pR').classList.contains('hide')&&!MOB){
     const it=G[st.g].items[st.k];it.mesh.getWorldPosition(v3);v3.project(C);
