@@ -292,10 +292,10 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 #crumb button:not(:nth-last-child(-n+3)),#crumb i:not(:nth-last-child(-n+2)){display:none}
 #back{padding:6px 12px;min-height:38px;font-size:11px;flex:none}
 #uHud{padding:12px 14px}#uHud .tabh{margin:-12px 0 6px -14px;font-size:10px;padding:4px 18px 4px 14px}
-#uHud .tot{font-size:22px}#uUp{font-size:10px!important;margin:2px 0 6px!important}
+#uHud .tot{font-size:22px!important}#uUp{font-size:10px!important;margin:2px 0 6px!important}
 .urow{min-height:34px;padding:5px 2px;font-size:14px}.urow .segw{display:none}.urow s{font-size:12px}
 #uHud .note{display:none}#histBtn{min-height:38px;margin-top:6px}
-.lb.side{padding:4px 7px 5px}.lb.side small{font-size:9px;letter-spacing:.1em}.lb.side b{font-size:11px}.lb.side .sp{display:none}
+.lb.side{padding:4px 7px 5px!important}.lb.side small{font-size:9px!important;letter-spacing:.08em!important}.lb.side b{font-size:11px!important;margin-top:1px!important}.lb.side b+b{display:none!important}.lb.side .sp{display:none!important}
 #pL{top:auto!important;bottom:10px!important;max-height:47vh;overflow-y:auto;transform:none!important;padding:12px 14px 14px}
 #pL #pR{position:static;transform:none;width:auto;margin:12px 0 0;padding:10px 0 0;border:0;border-top:1px solid rgba(255,255,255,.1);background:none;-webkit-backdrop-filter:none;backdrop-filter:none;clip-path:none;animation:none}
 #pL #pR::before,#pL #pR::after{display:none}
@@ -341,7 +341,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
 <script>
-const VER='2.1.2';
+const VER='2.1.3';
 try{fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER&&sessionStorage.getItem('kv')!==m[1]){sessionStorage.setItem('kv',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}catch(e){}
 </script>
 <script>
@@ -829,11 +829,11 @@ function frame(now){
   applyCam(kick);{const kp=(st.lv==='p'||st.lv==='d')?.9:.45;KEY.intensity+=(kp-KEY.intensity)*Math.min(1,dt*2);const off=new THREE.Vector3(-1,.8,.4).applyQuaternion(C.quaternion).multiplyScalar(cam.r);KEY.position.copy(C.position).add(off);KEY.target.position.copy(cam.t)}
   if(G[1]&&G[1].bigPlanet&&!RM){G[1].bigPlanet.rotation.y+=dt*.12;G[1].bigRing.rotation.z+=dt*.03}
   if(COMP){try{COMP.render()}catch(e){COMP=null;R.render(S,C)}}else R.render(S,C);
-  let gl='';
+  let gl='';const PLC=[];
   for(const l of LB){
     const on=l.lv(st)&&!fl;l.obj.getWorldPosition(v3);v3.project(C);
     const vis=on&&v3.z<1;l.el.classList.toggle('hide',!vis);
-    if(l.side!=null){if(vis){const px=(v3.x*.5+.5)*W,py=(-v3.y*.5+.5)*H,w=l.el.offsetWidth,h=l.el.offsetHeight,sg=px>W-300?-1:1,tx=Math.max(w/2+10,Math.min(W-w/2-10,px+sg*(MOB?70:150))),ty=Math.max(90+h/2,py-(MOB?90:130));l.el.style.transform=`translate(${tx}px,${ty}px) translate(-50%,-50%)`;const ex=tx-sg*w/2,ey=ty+h/2-6;gl+=`<line x1="${px}" y1="${py}" x2="${ex}" y2="${ey}" stroke="${G[l.side].css}"/><circle cx="${px}" cy="${py}" r="3.5" fill="${G[l.side].css}"/><circle cx="${px}" cy="${py}" r="9" fill="none" stroke="${G[l.side].css}" opacity=".5"/>`}continue}
+    if(l.side!=null){if(vis){const px=(v3.x*.5+.5)*W,py=(-v3.y*.5+.5)*H,w=l.el.offsetWidth,h=l.el.offsetHeight,sg=px>W-300?-1:1,tx=Math.max(w/2+10,Math.min(W-w/2-10,px+sg*(MOB?70:150))),ty=Math.max((MOB?64:90)+h/2,py-(MOB?70:130));for(let pass=0;pass<3;pass++)for(const q of PLC){if(Math.abs(tx-q.x)<(w+q.w)/2+6&&Math.abs(ty-q.y)<(h+q.h)/2+6)ty=q.y+(h+q.h)/2+6}PLC.push({x:tx,y:ty,w,h});l.el.style.transform=`translate(${tx}px,${ty}px) translate(-50%,-50%)`;const ex=tx-sg*w/2,ey=ty+h/2-6;gl+=`<line x1="${px}" y1="${py}" x2="${ex}" y2="${ey}" stroke="${G[l.side].css}"/><circle cx="${px}" cy="${py}" r="3.5" fill="${G[l.side].css}"/><circle cx="${px}" cy="${py}" r="9" fill="none" stroke="${G[l.side].css}" opacity=".5"/>`}continue}
     if(vis){const off=l.it?l.dy*.4+Math.min(160,l.it.sz*H*.96/Math.max(1,C.position.distanceTo(l.obj.getWorldPosition(v4)))):l.dy;l.el.style.transform=`translate(${(v3.x*.5+.5)*W}px,${(-v3.y*.5+.5)*H+off}px) translate(-50%,${l.it?'0':'-50%'})`}
   }
   $('glines').innerHTML=gl;
