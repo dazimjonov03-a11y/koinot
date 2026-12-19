@@ -283,7 +283,26 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 #radar .rl b{font:700 11px Orbitron,sans-serif;letter-spacing:.3em;color:var(--c)}
 #coord{position:fixed;left:20px;top:92px;z-index:8;font:500 11px Orbitron,sans-serif;letter-spacing:.16em;color:rgba(160,220,255,.55);line-height:1.7;pointer-events:none;white-space:pre}
 @media (max-width:900px){#radar,#coord{display:none}}
-@media (max-width:700px){.pspark{display:none}.gauges svg{max-width:56px}.donut svg{width:60px;height:60px}}
+@media (max-width:700px){.pspark{display:block}}
+@media (max-width:700px){
+#top{flex-wrap:nowrap;gap:10px;padding:10px 12px}
+.brand b{font-size:12px;letter-spacing:.2em}.brand span{display:none}
+#crumb{flex-wrap:nowrap;overflow:hidden;white-space:nowrap;font-size:13px;min-width:0}
+#crumb button{padding:6px 3px;min-height:36px}
+#crumb button:not(:nth-last-child(-n+3)),#crumb i:not(:nth-last-child(-n+2)){display:none}
+#back{padding:6px 12px;min-height:38px;font-size:11px;flex:none}
+#uHud{padding:12px 14px}#uHud .tabh{margin:-12px 0 6px -14px;font-size:10px;padding:4px 18px 4px 14px}
+#uHud .tot{font-size:22px}#uUp{font-size:10px!important;margin:2px 0 6px!important}
+.urow{min-height:34px;padding:5px 2px;font-size:14px}.urow .segw{display:none}.urow s{font-size:12px}
+#uHud .note{display:none}#histBtn{min-height:38px;margin-top:6px}
+.lb.side{padding:4px 7px 5px}.lb.side small{font-size:9px;letter-spacing:.1em}.lb.side b{font-size:11px}.lb.side .sp{display:none}
+#pL{top:auto!important;bottom:10px!important;max-height:47vh;overflow-y:auto;transform:none!important;padding:12px 14px 14px}
+#pL #pR{position:static;transform:none;width:auto;margin:12px 0 0;padding:10px 0 0;border:0;border-top:1px solid rgba(255,255,255,.1);background:none;-webkit-backdrop-filter:none;backdrop-filter:none;clip-path:none;animation:none}
+#pL #pR::before,#pL #pR::after{display:none}
+#pL h2{font-size:26px}#pL .tot{font-size:20px}.pname{font-size:14px}
+#rT{display:none}
+}
+@media (max-width:700px){.gauges svg{max-width:56px}.donut svg{width:60px;height:60px}}
 </style>
 <style>
 #foot{position:fixed;right:0;bottom:0;z-index:8;display:flex;align-items:center;gap:14px;padding:9px 22px 9px 34px;background:rgba(3,10,22,.82);border-top:1px solid rgba(58,216,255,.35);border-left:1px solid rgba(58,216,255,.35);clip-path:polygon(18px 0,100% 0,100% 100%,0 100%);font:500 11px Orbitron,sans-serif;letter-spacing:.14em;color:var(--mut);text-transform:uppercase;max-width:calc(100% - 400px)}
@@ -418,6 +437,7 @@ function donutSvg(parts,center,sub){let a=-Math.PI/2,o='';const tot=parts.reduce
   return `<svg viewBox="0 0 74 74">${o}<text x="37" y="36" text-anchor="middle">${center}</text><text x="37" y="48" text-anchor="middle" style="font-size:7px;fill:#8fb3c9;letter-spacing:.15em">${sub}</text></svg>`}
 function gaugeSvg(frac,txt,col){frac=Math.max(0,Math.min(1,frac));const a0=Math.PI*.75,a1=a0+Math.PI*1.5*frac;let t='';for(let i=0;i<=30;i++){const b=a0+Math.PI*1.5*i/30,on=i/30<=frac+1e-6;t+=`<line x1="${39+33*Math.cos(b)}" y1="${39+33*Math.sin(b)}" x2="${39+(i%5?30:28)*Math.cos(b)}" y2="${39+(i%5?30:28)*Math.sin(b)}" stroke="${on?col:'rgba(255,255,255,.18)'}" stroke-width="1.2"/>`}
   return `<svg viewBox="0 0 78 70">${t}<path d="${arcP(39,39,24,a0,a0+Math.PI*1.5)}" stroke="rgba(255,255,255,.08)" stroke-width="5" fill="none"/>${frac>.005?`<path d="${arcP(39,39,24,a0,Math.max(a0+.01,a1))}" stroke="${col}" stroke-width="5" fill="none" stroke-linecap="round" style="filter:drop-shadow(0 0 5px ${col})"/>`:''}<text x="39" y="44" text-anchor="middle">${txt}</text></svg>`}
+if(MOB)$('pL').appendChild($('pR'));
 $('uDonut').innerHTML=donutSvg(G.map(g=>({v:g.share,c:g.css})),G.length+' SAVAT',G.reduce((a,g)=>a+g.items.length,0)+' AKTIV');
 (()=>{const xs=G.map(g=>g.pos[0]),zs=G.map(g=>g.pos[2]),mx=Math.max(1,...xs.map(Math.abs),...zs.map(Math.abs));
   $('rdB').innerHTML=G.map(g=>`<i style="left:${50+g.pos[0]/mx*34}%;top:${50+g.pos[2]/mx*34}%;color:${g.css}"></i>`).join('');
@@ -591,7 +611,7 @@ function fly(to,dur,done){
 
 /* ---------- state ---------- */
 const st={lv:'u',g:-1,k:-1};
-function V(){return{t:new THREE.Vector3(),r:MOB?330:250,th:.35,ph:1.12,ox:0,oy:0}}
+function V(){return{t:new THREE.Vector3(),r:MOB?380:250,th:.35,ph:1.12,ox:0,oy:MOB?.2:0}}
 function wp(it){const v=new THREE.Vector3();it.mesh.getWorldPosition(v);return v}
 function crumbs(){
   const c=[`<button data-go="u">Koinot</button>`];
@@ -619,7 +639,8 @@ function goG(gi,fromP){
 }
 function goP(gi,k){
   closeD();const g=G[gi],it=g.items[k];st.lv='p';st.g=gi;st.k=k;crumbs();focus(it);show('uHud',0);show('gHud',0);show('radar',0);closeP();
-  fly({tf:()=>wp(it),r:it.sz*(MOB?5.8:5.3)+2,th:cam.th+.5,ph:1.32,ox:MOB?0:.04,oy:MOB?.2:0},2000,()=>openP(gi,k));
+  const pw=wp(it),gc=new THREE.Vector3(...g.pos),outTh=Math.atan2(pw.x-gc.x,pw.z-gc.z)+.6;let dth=((outTh-cam.th)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI;
+  fly({tf:()=>wp(it),r:it.sz*(MOB?9:5.3)+2,th:cam.th+dth,ph:1.32,ox:MOB?0:.04,oy:MOB?.25:0},2000,()=>openP(gi,k));
 }
 function focus(it){pHits.forEach(m=>m.visible=!it||m===it.mesh)}
 function goD(){
