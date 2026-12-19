@@ -441,7 +441,7 @@ function openD(gi,k){
 }
 function drawD(){
   if(!DI)return;const {it}=DI,h=it.hist,svg=$('dSvg'),emp=$('dEmpty');
-  if(!h||!h.c||!h.c.length){svg.innerHTML='';emp.textContent=it.t==='USDC'?"USDC dollarga bog'langan — grafik kerak emas.":"Narx tarixi hali ulanmagan. UZSE narxlari keyingi bosqichda qo'shiladi.";emp.classList.remove('hide');return}
+  if(!h||!h.c||!h.c.length){svg.innerHTML='';emp.textContent=it.t==='USDC'?"USDC dollarga bog'langan — grafik kerak emas.":(DI.g.id==='go'?"UZSE narx tarixi hali ulanmagan — keyingi bosqichda qo'shiladi.":"Grafik ma'lumoti bot keyingi marta yangilaganda keladi.");emp.classList.remove('hide');return}
   emp.classList.add('hide');
   const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
   const lastD=h.d[h.d.length-1],from=lastD-DR,idx=h.d.map((d,i)=>d>=from?i:-1).filter(i=>i>=0);
