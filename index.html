@@ -1167,7 +1167,7 @@ function kinoDiv(x,p){FX.P.visible=true;x.it.mesh.getWorldPosition(fxA);SUN.grp.
 // galaktika tug'ilishi: yadro yonadi, yenglar buralib ochiladi
 function galSet(gi,k){const g=G[gi];g.gs=k;const e=e3(k);g.pts.visible=k>0;g.pts.scale.setScalar(Math.max(.001,.03+.97*e));g.pts.rotation.y=-(1-e)*7.5;g.cores.forEach((c,j)=>{if(!(gi===1&&j===1))c.visible=k>0;c.scale.setScalar((gi===1?30:j?7:26)*(.25+.75*sm(0,.5,k))*(1+.35*Math.sin(Math.PI*sm(.05,.6,k))))});if(g.bigPlanet){const b=Math.max(.001,sm(.35,.95,k));g.bigPlanet.scale.setScalar(b);g.bigRing.scale.setScalar(Math.max(.001,sm(.5,1,k)))}}
 function orbSet(on){TM.IT.forEach(x=>{if(x.ol)x.ol.visible=!on||x.it.tv>0});G.forEach(g=>g.items.forEach(it=>{if(it.halo)it.halo.visible=!on}))}
-function kinoGeo(on){TM.IT.forEach(x=>{x.it.mesh.geometry=on?x.g1:x.g0});G.forEach((g,k)=>{if(!on)galSet(k,1)});orbSet(on);TM.yaqin=0;TM.IT.forEach(x=>kinoMat(x,on))}
+function kinoGeo(on){TM.IT.forEach(x=>{x.it.mesh.geometry=on?x.g1:x.g0});G.forEach((g,k)=>{if(!on)galSet(k,1)});orbSet(on);TM.yaqin=0;TM.IT.forEach(x=>kinoMat(x,on));if(on)isit()}
 // tayyor kino parchalari: aksiya -> fayl. Fayl yuklanmagan bo'lsa jonli tug'ilish ishlaydi
 const KV={HMKB:'yer',VOO:'yer',HMKBP:'yerP',SQBN:'gaz',SQBNP:'gazP',UZMK:'temir',NBU:'oltin',URTS:'chol',IPTB:'binafsha',IPTBP:'binafshaP'},KL={yer:{ns:[636.5,387,192.4],hs:1.162,rq:[-1.314,.059],e:.42},gaz:{ns:[644,360.4,211.6],hs:1.138,rq:[-1.162,0],e:.10},temir:{ns:[641.7,361.6,287.8],e:.30},oltin:{ns:[640.3,362.1,269.5],e:.36},chol:{ns:[636.7,365.7,294.7],e:.12},binafsha:{ns:[641.5,365.8,300.5],e:.12}},
 // imtiyozli aksiyalar oddiysining klipini boshqa rangda oladi (hue-rotate, daraja)
@@ -1175,11 +1175,13 @@ const KV={HMKB:'yer',VOO:'yer',HMKBP:'yerP',SQBN:'gaz',SQBNP:'gazP',UZMK:'temir'
 function vOvoz(){Object.values(KL).forEach(k=>{if(k.v)k.v.muted=!vOv});$('tmOv').textContent=vOv?'🔊':'🔇'}
 // kliplar filmda kerak bo'ladigan tartibda bittalab yuklanadi; yuklanmagani jonli tug'ilish bilan ko'rsatiladi
 function vTayyor(){vOvoz();if(vTayyor.on)return;vTayyor.on=true;const L=[...new Set(TM.IT.filter(x=>KV[x.it.t]&&x.E.length).sort((a,b)=>a.E[0].n-b.E[0].n).map(x=>KV[x.it.t]))];
-  const T=new THREE.TextureLoader(),tx=(u,k,q)=>T.load('kino/'+u,t=>{t.anisotropy=4;k[q]=t;if(TM.kino)TM.IT.forEach(x=>kinoMat(x,true))});
+  const T=new THREE.TextureLoader(),tx=(u,k,q)=>T.load('kino/'+u,t=>{t.anisotropy=4;k[q]=t;R.initTexture(t);if(TM.kino){TM.IT.forEach(x=>kinoMat(x,true));isit()}});
   L.forEach(n=>{const k=KL[n];tx(n+'_yuza.webp',k,'yt');if(k.hs)tx(n+'_halqa.webp',k,'ht')});
   // birinchi 3 klip darrov, qolganlari film ularga yaqinlashganda yuklanadi
   const B=[...new Set(L.map(n=>KL[n].b||n))],vaqt=b=>{const q=TM.K&&TM.K.find(q=>q.k==='tug'&&(KL[KV[q.L[0].it.t]]?.b||KV[q.L[0].it.t])===b);return q?q.t0-TM.f:0};
-  (async()=>{let i=0,xato=0;for(const n of B){while(i>2&&vaqt(n)>90)await new Promise(r=>setTimeout(r,1500));i++;const k=KL[n];if(k.v)continue;try{const m=new Image();m.className='tmN';m.alt='';m.src=`kino/${n}_son.webp`;const r=await fetch(`kino/${n}.mp4`);if(!r.ok)throw 0;const v=document.createElement('video');v.className='tmV';v.playsInline=true;v.muted=!vOv;v.preload='auto';v.src=URL.createObjectURL(await r.blob());$('tmVs').append(v,m);v.load();Object.values(KL).forEach(q=>{if(q===k||q.b===n){q.v=v;q.m=m}})}catch(e){xato=1}}if(xato)vTayyor.on=false})()}
+  (async()=>{let i=0,xato=0;for(const n of B){while(i>2&&vaqt(n)>90)await new Promise(r=>setTimeout(r,1500));i++;const k=KL[n];if(k.v)continue;try{const m=new Image();m.className='tmN';m.alt='';m.src=`kino/${n}_son.webp`;const r=await fetch(`kino/${n}.mp4`);if(!r.ok)throw 0;const v=document.createElement('video');v.className='tmV';v.playsInline=true;v.muted=!vOv;v.preload='auto';v.src=URL.createObjectURL(await r.blob());$('tmVs').append(v,m);v.load();m.decode&&m.decode().catch(()=>{});Object.values(KL).forEach(q=>{if(q===k||q.b===n){q.v=v;q.m=m}})}catch(e){xato=1}}if(xato)vTayyor.on=false})()}
+// shader va rasmlar oldindan tayyorlanadi, sahna almashganda turtki bo'lmaydi
+let isT=0;function isit(){clearTimeout(isT);isT=setTimeout(()=>{try{R.compile(S,C)}catch(e){}},60)}
 function vOch(x){const k=KL[KV[x.it.t]],v=k&&k.v;if(!v||v.readyState<3||v.error||!k.m.naturalWidth||!k.yt||k.hs&&!k.ht)return false;TM.kl=k;k.m.style.filter=k.f||'';v.currentTime=0;return true}
 // film paytida shu sayyoralarning yuzasi va halqasi klipdagidek bo'ladi
 function kinoMat(x,on){const k=KL[KV[x.it.t]],m=x.it.mesh;if(!k||on&&(!k.yt||k.hs&&!k.ht))return;
@@ -1193,7 +1195,7 @@ function vYop(){TM.IT.forEach(x=>x.it.mesh.visible=true);Object.values(KL).forEa
 function vKadr(t){const v=TM.kl.v,q=sm(VT0,VT1,t),o=1-sm(.30,.62,q);v.style.filter=(TM.kl.f||'')+(t<.6?` brightness(${sm(.05,.55,t).toFixed(3)})`:'');if(t>VT1+.05){if(!v.paused)v.pause();v.style.visibility='hidden'}else{v.style.visibility='visible';v.style.opacity=o.toFixed(3);
     const m=q>0?`radial-gradient(ellipse 75% 75% at 50% 53.8%,#000 ${Math.max(0,105-300*q).toFixed(1)}%,transparent ${Math.max(5,175-330*q).toFixed(1)}%)`:'';v.style.webkitMaskImage=v.style.maskImage=m;
     if(!window.HALT){v.playbackRate=TM.sp;v.volume=1-sm(VT0-.15,VT1,t);if(t<8.7){if(TM.play&&v.paused)v.play().catch(()=>{});if(Math.abs(v.currentTime-t)>.28)v.currentTime=t}}}
-  TM.yop=t<VT0-.02&&t>.0?1:0;TM.vt=t}
+  TM.yop=t<VT0-.35&&t>.0?1:0;TM.vt=t}
 // kesma jonli sayyoraning ekrandagi o'rni va o'lchamiga bog'langan
 function vNusxa(x,t,z,g){const m=TM.kl.m,NS=TM.kl.ns,W=innerWidth,Hh=innerHeight;if(t<VT0-.05||t>NT1){m.style.visibility='hidden';m.style.opacity=0;return 1}
   const c=Math.max(W/1280,Hh/720),X0=W/2-640*c,Y0=Hh/2-360*c,r=q=>1/Math.sqrt(q*q-1),pr=r(cam.r/z)*Hh/2/Math.tan(C.fov*Math.PI/360),p0=r(3.75)*Hh/2/Math.tan(C.fov*Math.PI/360),r0=NS[2]*c,k=c*pr/p0*(1+(p0/r0-1)*g);
