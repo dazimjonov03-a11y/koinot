@@ -277,7 +277,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 .pspark text,.bars7 text{font:500 10px Rajdhani,sans-serif;fill:var(--mut)}
 .utop{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .donut svg{width:74px;height:74px;display:block}
-.donut text{font:700 11px Orbitron,sans-serif;fill:#eafaff}
+.donut text{font:700 8.4px Orbitron,sans-serif;fill:#eafaff}
 #radar{position:fixed;right:20px;top:86px;z-index:8;display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;background:rgba(3,10,22,.7);border:1px solid rgba(58,216,255,.3);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));transition:opacity .5s}
 #radar .rd{position:relative;width:96px;height:96px;border-radius:50%;border:1px solid rgba(58,216,255,.45);background:radial-gradient(circle,transparent 31%,rgba(58,216,255,.18) 32%,transparent 33%,transparent 64%,rgba(58,216,255,.18) 65%,transparent 66%),linear-gradient(transparent 49.5%,rgba(58,216,255,.25) 50%,transparent 50.5%),linear-gradient(90deg,transparent 49.5%,rgba(58,216,255,.25) 50%,transparent 50.5%);overflow:hidden}
 #radar .sw{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(58,216,255,.55),rgba(58,216,255,0) 25%,transparent);animation:rspin 3.2s linear infinite}
@@ -329,6 +329,12 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 .seg{height:100%;background:repeating-linear-gradient(90deg,currentColor 0 16px,transparent 16px 19px);box-shadow:0 0 10px currentColor;transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
 .mix{display:flex;height:8px;margin:12px 0 4px;overflow:hidden}
 .mix span{height:100%}
+@media (min-width:901px){#radar{top:auto!important;bottom:62px!important}}
+/* ingichka surgich va ixcham chap panel */
+*{scrollbar-width:thin;scrollbar-color:rgba(58,216,255,.45) transparent}
+@supports not (scrollbar-width:thin){::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:rgba(58,216,255,.45)}::-webkit-scrollbar-track{background:transparent}}
+#uHud .tot{white-space:nowrap;font-size:clamp(22px,1.95vw,31px)}#uHud .tot em{font-size:14px}
+@media (min-width:701px){#uHud{padding:14px 18px;scrollbar-width:none}#uHud::-webkit-scrollbar{display:none}#uHud .mix,#uHud .note{display:none}#uHud .urow{min-height:36px;padding:6px 2px}#uHud .donut svg{width:66px;height:66px}#uHud #uUp{letter-spacing:.04em;margin:2px 0 8px!important;white-space:nowrap;font:500 14px Rajdhani,sans-serif}#uHud .bg button{min-height:30px;padding:2px 0}}
 .lb.side{padding:7px 11px 8px;border:1px solid currentColor;background:rgba(3,10,22,.8);box-shadow:0 0 18px rgba(58,216,255,.15);text-align:left;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
 .lb.side small{display:block;font:700 12px Orbitron,sans-serif;letter-spacing:.16em;text-shadow:0 0 10px currentColor}
 .lb.side b{display:block;font:500 13px Rajdhani,sans-serif;letter-spacing:0;color:var(--ink);text-shadow:none;margin-top:2px}
@@ -450,7 +456,7 @@ function donutSvg(parts,center,sub){let a=-Math.PI/2,o='';const tot=parts.reduce
   o+=`<circle cx="37" cy="37" r="29" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="8"/>`;
   for(let i=0;i<72;i++){const b=i/72*Math.PI*2,r1=36,r2=i%6?34.5:33;o+=`<line x1="${37+r1*Math.cos(b)}" y1="${37+r1*Math.sin(b)}" x2="${37+r2*Math.cos(b)}" y2="${37+r2*Math.sin(b)}" stroke="rgba(160,220,255,.35)" stroke-width=".7"/>`}
   parts.forEach(pp=>{const d=pp.v/tot*Math.PI*2;if(d>.02)o+=`<path d="${arcP(37,37,29,a+.03,a+d-.03)}" fill="none" stroke="${pp.c}" stroke-width="8" style="filter:drop-shadow(0 0 4px ${pp.c})"/>`;a+=d});
-  return `<svg viewBox="0 0 74 74">${o}<text x="37" y="36" text-anchor="middle">${center}</text><text x="37" y="48" text-anchor="middle" style="font-size:7px;fill:#8fb3c9;letter-spacing:.15em">${sub}</text></svg>`}
+  return `<svg viewBox="0 0 74 74">${o}<text x="37" y="36" text-anchor="middle">${center}</text><text x="37" y="48" text-anchor="middle" style="font-size:6px;fill:#a9c6d8;letter-spacing:.06em">${sub}</text></svg>`}
 function gaugeSvg(frac,txt,col){frac=Math.max(0,Math.min(1,frac));const a0=Math.PI*.75,a1=a0+Math.PI*1.5*frac;let t='';for(let i=0;i<=30;i++){const b=a0+Math.PI*1.5*i/30,on=i/30<=frac+1e-6;t+=`<line x1="${39+33*Math.cos(b)}" y1="${39+33*Math.sin(b)}" x2="${39+(i%5?30:28)*Math.cos(b)}" y2="${39+(i%5?30:28)*Math.sin(b)}" stroke="${on?col:'rgba(255,255,255,.18)'}" stroke-width="1.2"/>`}
   return `<svg viewBox="0 0 78 70">${t}<path d="${arcP(39,39,24,a0,a0+Math.PI*1.5)}" stroke="rgba(255,255,255,.08)" stroke-width="5" fill="none"/>${frac>.005?`<path d="${arcP(39,39,24,a0,Math.max(a0+.01,a1))}" stroke="${col}" stroke-width="5" fill="none" stroke-linecap="round" style="filter:drop-shadow(0 0 5px ${col})"/>`:''}<text x="39" y="44" text-anchor="middle">${txt}</text></svg>`}
 if(MOB)$('pL').appendChild($('pR'));
@@ -480,6 +486,14 @@ for(let i=0;i<N;i++){const u=r()*2-1,th=r()*Math.PI*2,d=420+r()*900,s=Math.sqrt(
 c.setHSL([.55,.58,.75,.12][r()*4|0],.5+r()*.4,.7+r()*.3);col.set([c.r,c.g,c.b],i*3)}
 const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('color',new THREE.BufferAttribute(col,3));
 S.add(new THREE.Points(geo,new THREE.PointsMaterial({size:2.2,map:DOT,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false})))}
+/* yorqin yulduzlar va Somon yo'li */
+{const mk=(N,sz,op,f)=>{const pos=new Float32Array(N*3),col=new Float32Array(N*3),c=new THREE.Color();for(let i=0;i<N;i++){const [x,y,z,h,sa,l]=f(i);pos.set([x,y,z],i*3);c.setHSL(h,sa,l);col.set([c.r,c.g,c.b],i*3)}
+const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('color',new THREE.BufferAttribute(col,3));const p=new THREE.Points(geo,new THREE.PointsMaterial({size:sz,map:DOT,vertexColors:true,transparent:true,opacity:op,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));S.add(p);return p};
+const r=rng(77),sh=(a,b)=>{const u=r()*2-1,t=r()*6.283,d=a+r()*b,q=Math.sqrt(1-u*u);return[d*q*Math.cos(t),d*u,d*q*Math.sin(t)]};
+mk(MOB?70:190,9,.95,()=>[...sh(520,500),[.56,.6,.1,.75][r()*4|0],.75,.82]);
+const g3=()=>(r()+r()+r()-1.5)/1.5,band=mk(MOB?3500:14000,5.4,.85,()=>{const t=r()*6.283,d=760+r()*380,w=g3();return[d*Math.cos(t),w*150+Math.sin(t*3)*26,d*Math.sin(t),Math.abs(w)<.3?.08+r()*.05:.6+r()*.14,.55,.5+r()*.35]});
+band.rotation.set(.5,0,.34);
+const rr=rng(5);for(let i=0;i<(MOB?8:18);i++){const t=i/(MOB?8:18)*6.283,m=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color:[0x3a5bff,0x7a3cff,0xff7a4a,0x1fb5c9][i%4],transparent:true,opacity:.17,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));m.position.set(960*Math.cos(t),(rr()-.5)*110,960*Math.sin(t)).applyEuler(band.rotation);const q=420+rr()*260;m.scale.set(q,q*.7,1);S.add(m)}}
 /* orbita to'ri */
 {const og=new THREE.Group();og.rotation.x=.12;S.add(og);const mk=(pts,op)=>new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x3ad8ff,transparent:true,opacity:op}));
 [75,110,145].forEach((r,i)=>og.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({length:160},(_,j)=>new THREE.Vector3(Math.cos(j/160*Math.PI*2)*r,-6,Math.sin(j/160*Math.PI*2)*r))),new THREE.LineBasicMaterial({color:0x3ad8ff,transparent:true,opacity:i===1?.14:.07}))));
@@ -488,7 +502,7 @@ G.forEach(g=>{const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([n
 const ctr=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color:0x9fe9ff,transparent:true,opacity:.6,depthWrite:false,blending:THREE.AdditiveBlending}));ctr.position.set(0,-6,0);ctr.scale.set(10,10,1);S.add(ctr)}
 /* nebula */
 [[0x1b4cff,-380,120,-600,700],[0x8a2be2,420,-60,-520,620],[0x00b3a4,60,260,-700,560],[0xff7a1a,-200,-240,-640,420]].forEach(([h,x,y,z,s])=>{
-const m=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color:h,transparent:true,opacity:.16,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));m.position.set(x,y,z);m.scale.set(s,s,1);S.add(m)});
+const m=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color:h,transparent:true,opacity:.2,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));m.position.set(x,y,z);m.scale.set(s,s,1);S.add(m)});
 
 /* planets texture: har bir aktiv o'z turidagi sayyora */
 const PT={NVDA:['tech',0x76b900],BTC:['lava',0xf7931a],VOO:['earth',0x2a6fdb],SPCX:['ice',0xcfdcec],USDC:['metal',0x2775ca],NBU:['gold',0xffc94a],
@@ -574,7 +588,7 @@ G.forEach((g,gi)=>{
   for(let i=0;i<N;i++){const rr=Math.pow(r(),1.6)*R0,br=(i%arms)/arms*Math.PI*2,sp=rr*.19,rp=()=>Math.pow(r(),3)*(r()<.5?1:-1)*rr*.28;
     pos.set([Math.cos(br+sp)*rr+rp(),rp()*.35,Math.sin(br+sp)*rr+rp()],i*3);c.copy(inC).lerp(outC,Math.min(1,rr/R0*1.6));col.set([c.r,c.g,c.b],i*3)}
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('color',new THREE.BufferAttribute(col,3));
-  g.pts=new THREE.Points(geo,new THREE.PointsMaterial({size:MOB?.55:.42,map:DOT,vertexColors:true,transparent:true,opacity:1,depthWrite:false,blending:THREE.AdditiveBlending}));spin.add(g.pts);
+  g.pts=new THREE.Points(geo,new THREE.PointsMaterial({size:MOB?.55:.6,map:DOT,vertexColors:true,transparent:true,opacity:1,depthWrite:false,blending:THREE.AdditiveBlending}));spin.add(g.pts);
   const core=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color:g.hex,transparent:true,opacity:.9,depthWrite:false,blending:THREE.AdditiveBlending}));core.scale.set(26,26,1);grp.add(core);
   const core2=core.clone();core2.material=core.material.clone();core2.material.color=new THREE.Color(0xffffff);core2.scale.set(7,7,1);grp.add(core2);g.cores=[core,core2];
   const L=new THREE.PointLight(g.hex,gi===2?.9:1.5,90,1.4);grp.add(L);
@@ -606,7 +620,7 @@ G.forEach((g,gi)=>{
 });
 
 /* ---------- camera ---------- */
-const cam={t:new THREE.Vector3(),r:250,th:.35,ph:1.12,ox:0,oy:0};
+const cam={t:new THREE.Vector3(),r:330,th:.1,ph:1.1,ox:0,oy:0};
 let W=1,H=1;
 function applyCam(fovKick=0){
   const s=Math.sin(cam.ph);C.position.set(cam.t.x+cam.r*s*Math.sin(cam.th),cam.t.y+cam.r*Math.cos(cam.ph),cam.t.z+cam.r*s*Math.cos(cam.th));C.lookAt(cam.t);
@@ -630,7 +644,7 @@ function fly(to,dur,done){
 
 /* ---------- state ---------- */
 const st={lv:'u',g:-1,k:-1};
-function V(){return{t:new THREE.Vector3(),r:MOB?380:250,th:.35,ph:1.12,ox:0,oy:MOB?.2:0}}
+function V(){return{t:new THREE.Vector3(),r:MOB?380:innerWidth/innerHeight>1.5?196:235,th:.35,ph:1.1,ox:MOB||innerWidth<1000?0:-.1,oy:MOB?.2:.055}}
 function wp(it){const v=new THREE.Vector3();it.mesh.getWorldPosition(v);return v}
 function crumbs(){
   const c=[`<button data-go="u">Koinot</button>`];
