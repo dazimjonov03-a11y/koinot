@@ -533,7 +533,7 @@ catch(e){$('bootMsg').textContent="Brauzeringiz 3D grafikani qo'llamaydi.";throw
 R.setPixelRatio(Math.min(devicePixelRatio,MOB?1.25:1.75));
 const S=new THREE.Scene();S.background=new THREE.Color(0x02040a);S.fog=new THREE.FogExp2(0x02040a,.0011);
 const C=new THREE.PerspectiveCamera(55,1,.1,3000);
-S.add(new THREE.AmbientLight(0x334466,.7));const KEY=new THREE.DirectionalLight(0xe6eeff,.6),KOFF=new THREE.Vector3();S.add(KEY);S.add(KEY.target);
+const AMB=new THREE.AmbientLight(0x334466,.7);S.add(AMB);const KEY=new THREE.DirectionalLight(0xe6eeff,.6),KOFF=new THREE.Vector3();S.add(KEY);S.add(KEY.target);
 
 function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function dot(soft=1){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.25*soft,'rgba(255,255,255,.75)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)}
@@ -650,7 +650,7 @@ G.forEach((g,gi)=>{
   g.pts=new THREE.Points(geo,new THREE.PointsMaterial({size:MOB?.55:.6,map:DOT,vertexColors:true,transparent:true,opacity:1,depthWrite:false,blending:THREE.AdditiveBlending}));spin.add(g.pts);
   const core=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color:g.hex,transparent:true,opacity:.9,depthWrite:false,blending:THREE.AdditiveBlending}));core.scale.set(26,26,1);grp.add(core);
   const core2=core.clone();core2.material=core.material.clone();core2.material.color=new THREE.Color(0xffffff);core2.scale.set(7,7,1);grp.add(core2);g.cores=[core,core2];
-  const L=new THREE.PointLight(g.hex,gi===2?.9:1.5,90,1.4);grp.add(L);
+  const L=new THREE.PointLight(g.hex,gi===2?.9:1.5,90,1.4);grp.add(L);g.L=L;g.L0=L.intensity;
   if(gi===1){
     core.scale.set(30,30,1);core.material.opacity=.4;g.cop=.4;core2.visible=false;
     const bpm=planetMat('gas',0x8f6bff,777);TQ.unshift(TQ.pop());const bp=new THREE.Mesh(new THREE.SphereGeometry(6.5,MOB?32:56,MOB?24:40),bpm.m);grp.add(bp);g.bigPlanet=bp;const ba=atmo(0xb99bff,.55);ba.scale.setScalar(6.5);bp.add(ba);
@@ -1055,10 +1055,10 @@ const FX={};
  float w=a+lr*2.3+t*(.34+.10*k)+siq*2.2;vec3 u=vec3(cos(w)*1.7,sin(w)*1.7,lr*1.9+k*7.3+t*.05);float n0=fb(u*1.15+k*3.);vec3 u2=u*vec3(2.1,2.1,2.6)+vec3(n0*2.6,n0*1.8,-t*.11);float n1=fb(u2);float n2=ns(u2*5.3+n1*4.)*.6+ns(u2*11.)*.4;
  float arm=.5+.5*cos(w*2.+n0*5.5);float dn=smoothstep(.27,.72,n1*.72+arm*.24+n0*.12);dn*=.62+.62*n2;
  float ch=1.-smoothstep(.50,.93,r+(n0-.5)*.55+(n2-.5)*.14);float g=clamp(r+(n1-.5)*.20,0.,1.);
- vec3 c1=vec3(1.,.93,.76),c2=vec3(1.,.47,.10),c3=mix(vec3(.05,.60,.68),tint,.22),c4=mix(vec3(.025,.20,.34),tint*.45,.30);
+ vec3 c1=vec3(1.,.93,.76),c2=vec3(1.,.47,.10),c3=mix(vec3(.05,.52,.66),tint,.20),c4=mix(vec3(.02,.16,.33),tint*.42,.25);
  vec3 c=mix(c1*1.12,c2*.98,smoothstep(.04,.17,g));c=mix(c,c3*.95,smoothstep(.24,.42,g));c=mix(c,c4,smoothstep(.52,.80,g));
  float ip=smoothstep(.60,.80,n2*.45+n1*.62)*smoothstep(.95,.30,r);c+=vec3(1.1,.52,.14)*ip*(.30+.75*hot);
- c*=.42+1.05*dn;float cq=exp(-r*r*46.);c+=c1*cq*.75*hot;
+ c*=.16+1.28*dn;float cq=exp(-r*r*46.);c+=c1*cq*.75*hot;
  float o=al*ch*clamp(dn*(k<.5?.92:.52)+cq*hot,0.,.96)*smoothstep(0.,.03,r+.02);if(o<.004)discard;gl_FragColor=vec4(c,o);}`}));m.position.y=(k-1)*.012;m.rotation.y=k*1.9;m.renderOrder=k;FX.vo.add(m)}
  FX.vo.visible=false;S.add(FX.vo);
  FX.Z={p:{value:0},t:{value:0},al:{value:0}};FX.zr=new THREE.Mesh(pg,new THREE.ShaderMaterial({uniforms:FX.Z,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,vertexShader:vs,fragmentShader:NOI+`uniform float p,t,al;varying vec2 q;
@@ -1108,19 +1108,21 @@ function kinoKel(x,p,s){x.it.mesh.getWorldPosition(fxA);const z=szOf(x,TM.x-TM.n
     // dum kameraga qarab turadi, bosh harakat tomonda
     const X=fxC.clone().negate(),Z=C.position.clone().sub(fxB).normalize(),Y=new THREE.Vector3().crossVectors(Z,X).normalize();Z.crossVectors(X,Y);FX.Mx.matrix.makeBasis(X,Y,Z);FX.ko.quaternion.setFromRotationMatrix(FX.Mx.matrix);const L=12*kz;FX.ko.scale.set(L,4*kz,1);FX.ko.position.copy(fxB).addScaledVector(X,L/2-kz);
     FX.K.t.value=s;FX.K.al.value=k;FX.ko.visible=k>.003;FX.gl.position.copy(fxB);FX.gl.scale.setScalar(kz*7);FX.gl.material.opacity=.55*k;FX.li.position.copy(fxB);FX.li.intensity=2.2*k;FX.li.distance=40;if(k>.2)spark(fxB,3,.55*kz,X)}}
+function tugBur(x){x.it.mesh.getWorldPosition(fxA);G[x.gi].grp.getWorldPosition(fxB);return Math.atan2(fxA.x-fxB.x,fxA.z-fxB.z)+.75}
+function diskQo(o,x){o.rotation.order='YXZ';o.rotation.set(.30,x.bur,x.it.t.charCodeAt(0)%2?.17:-.17)}
 function kinoTug(x,p,s,i,dt,P){ // P — butun sahna 0..1; p — zarbadan keyingi qism: zarba -> girdob -> erigan shar -> sayyora
-  x.it.mesh.getWorldPosition(fxA);const z=szOf(x,i),bor=P>=T0-.003,gr=.16+.84*sm(.06,.44,p),heat=1-.35*sm(.50,.72,p),cool=sm(.40,.66,p),dis=clp((p-.58)/.28);
-  if(!bor){x.ph=0;x.pop=1;FX.pr.visible=FX.ro.visible=FX.du.visible=FX.vo.visible=false;FX.pp=0;return}
+  x.it.mesh.getWorldPosition(fxA);if(P<T0)x.bur=tugBur(x);x.bur??=tugBur(x);const z=szOf(x,i),bor=P>=T0-.003,gr=.16+.84*sm(.06,.44,p),heat=1-.35*sm(.50,.72,p),cool=sm(.40,.66,p),dis=clp((p-.58)/.28);
+  if(!bor){x.it.mesh.getWorldPosition(fxA);x.ph=0;x.pop=1;FX.pr.visible=FX.ro.visible=FX.du.visible=FX.vo.visible=false;FX.pp=0;return}
   setPr(x,fxA,z*gr*(dis>0?1.022:1),s);const U=FX.U;U.heat.value=heat*(1-.8*sm(.68,.86,p));U.cool.value=cool;U.dis.value=dis;U.lump.value=1-sm(.08,.50,p);U.only.value=0;U.crk.value=0;if(dis>=1)FX.pr.visible=false;
   U.hit.value.forEach(h=>h.w*=Math.exp(-dt*2.1));
   x.ph=p>.57?1:0;x.pop=1;if(x.rg)x.rg.material.opacity=x.ro*sm(.66,.90,p);x.at.forEach(([u,v])=>u.value=v*1.5*sm(.64,.88,p));
   // chaqnash va zarba halqasi
-  const ts=(P-T0)*SEK,zp=clp(ts/1.75),ro=discRot(x),ch=Math.exp(-Math.pow(ts/.16,2))+.55*Math.exp(-Math.max(0,ts)*2.3);
-  FX.zr.visible=zp<1;FX.zr.position.copy(fxA);FX.zr.rotation.set(...ro);FX.zr.scale.setScalar(z*8.6);FX.Z.p.value=1-Math.pow(1-zp,3.4);FX.Z.t.value=s;FX.Z.al.value=(1-Math.pow(zp,2.2))*1.15*sm(0,.05,ts);
+  const ts=(P-T0)*SEK,zp=clp(ts/1.75),ch=Math.exp(-Math.pow(ts/.16,2))+.55*Math.exp(-Math.max(0,ts)*2.3);
+  FX.zr.visible=zp<1;FX.zr.position.copy(fxA);diskQo(FX.zr,x);FX.zr.scale.setScalar(z*8.6);FX.Z.p.value=1-Math.pow(1-zp,3.4);FX.Z.t.value=s;FX.Z.al.value=(1-Math.pow(zp,2.2))*.95*sm(0,.05,ts);
   TM.sil=.9*Math.exp(-Math.max(0,ts)*5.5);
   // girdob
-  const V=FX.V,va=sm(.0,.10,p)*(1-sm(.42,.66,p)),sq=sm(.20,.62,p);FX.vo.visible=va>.003;FX.vo.position.copy(fxA);FX.vo.rotation.set(...ro);FX.vo.scale.setScalar(z*(7.4*(.30+.70*e3(clp(p/.16)))*(1-.42*sq)));V.t.value=s;V.al.value=va;V.siq.value=sq+1.2*(1-e3(clp(p/.2)));V.hot.value=(1-sm(.36,.58,p));V.tint.value.set(hexOf(x));
-  const D=FX.D;FX.du.visible=p<.80;FX.du.position.copy(fxA);FX.du.scale.setScalar(z);FX.du.rotation.set(...ro);D.p.value=.10+p*1.12;D.t.value=s;D.heat.value=heat*gr;D.al.value=.75*sm(0,.10,p)*(1-sm(.50,.80,p));D.burst.value=0;D.px.value=H*Math.min(devicePixelRatio,1.75)*.96;lightDir(D.L.value,fxA);D.tint.value.set(hexOf(x));
+  const V=FX.V,va=sm(.0,.10,p)*(1-sm(.42,.66,p)),sq=sm(.20,.62,p);FX.vo.visible=va>.003;FX.vo.position.copy(fxA);diskQo(FX.vo,x);FX.vo.scale.setScalar(z*(7.4*(.30+.70*e3(clp(p/.16)))*(1-.42*sq)));V.t.value=s;V.al.value=va;V.siq.value=sq+1.2*(1-e3(clp(p/.2)));V.hot.value=(1-sm(.36,.58,p));V.tint.value.set(hexOf(x));
+  const D=FX.D;FX.du.visible=p<.80;FX.du.position.copy(fxA);FX.du.scale.setScalar(z);diskQo(FX.du,x);D.p.value=.10+p*1.12;D.t.value=s;D.heat.value=heat*gr;D.al.value=.75*sm(0,.10,p)*(1-sm(.50,.80,p));D.burst.value=0;D.px.value=H*Math.min(devicePixelRatio,1.75)*.96;lightDir(D.L.value,fxA);D.tint.value.set(hexOf(x));
   FX.li.position.copy(fxA);FX.li.color.set(0xff7a2a);FX.li.intensity=(heat*gr*2.4+3*ch)*(1-dis);FX.li.distance=z*22;FX.gl.position.copy(fxA);const yg=(.34-.16*sm(.05,.40,p))*(1-sm(.40,.72,p));FX.gl.material.opacity=Math.min(1,yg+ch);FX.gl.scale.setScalar(z*(5.4*Math.max(gr,.5)+17*ch));
   // sovimagan yoriqlar: ingichkalari avval, chuqurlari oxirida so'nadi
   const eq=sm(.60,.74,p)*(1-sm(.94,1,p));FX.em.visible=eq>.003;if(FX.em.visible){x.it.mesh.getWorldQuaternion(FX.em.quaternion);FX.em.position.copy(fxA);FX.em.scale.setScalar(x.it.mesh.scale.x*1.006);FX.E.t.value=s;FX.E.seed.value=U.seed.value;FX.E.crk.value=1-.72*sm(.66,1,p);FX.E.al.value=eq}
@@ -1151,7 +1153,7 @@ function kinoSot(x,p,s,i,dt){ // yoriqlar -> parchalanish -> parchalar Quyoshga 
   FX.ro.visible=p>y;const n=tol?FX.NR:Math.floor(FX.NR*.3),o=new THREE.Vector3();if(p>y){for(let k=0;k<FX.NR;k++){if(k>=n){rockMat(k,0,-9999,0,0,0);continue}const r=FX.rr[k],a=r[1]*6.283,h=2*r[2]-1,c=Math.sqrt(1-h*h),d=z*(.72*Math.cbrt(r[3])+(1.4+5.2*r[0])*e3(b));o.set(fxA.x+Math.cos(a)*c*d,fxA.y+h*d,fxA.z+Math.sin(a)*c*d);
       const f=clp((p-.40-.22*r[5])/.33),g=f*f*(3-2*f);let kz=1;if(f>0){yolP(fxB,1-g);const w=(1-g)*z*2.2,an=r[6]*6.283+g*8;fxB.x+=Math.cos(an)*w*r[7];fxB.y+=Math.sin(an)*w*r[7];fxB.z+=Math.sin(an*1.7)*w*r[7]*.6;o.lerp(fxB,sm(0,.45,g));kz=f>=1?0:1-.75*g;if(f>=1&&P0>0&&(P0-.40-.22*r[5])/.33<1&&k%3===0){SUN.grp.getWorldPosition(fxC);spark(fxC.clone().addScaledVector(fxB.sub(fxC).normalize(),5*SUN.grp.scale.x),3,1)}}
       rockMat(k,o.x,o.y,o.z,z*(tol?.06+.22*Math.pow(r[4],2):.03+.08*r[4])*kz,s*1.6)}FX.ro.instanceMatrix.needsUpdate=true}
-  const D=FX.D;FX.du.visible=p>y&&b<1;FX.du.position.copy(fxA);FX.du.scale.setScalar(z);FX.du.rotation.set(0,0,0);D.burst.value=1;D.p.value=b*.96;D.t.value=s;D.heat.value=1.3*Math.pow(1-b,2);D.al.value=(tol?.9:.35)*(1-sm(.6,1,b));D.px.value=H*Math.min(devicePixelRatio,1.75)*.96;lightDir(D.L.value,fxA);D.tint.value.set(hexOf(x));FX.pp=p}
+  const D=FX.D;FX.du.visible=p>y&&b<1;FX.du.position.copy(fxA);FX.du.scale.setScalar(z);FX.du.rotation.order='XYZ';FX.du.rotation.set(0,0,0);D.burst.value=1;D.p.value=b*.96;D.t.value=s;D.heat.value=1.3*Math.pow(1-b,2);D.al.value=(tol?.9:.35)*(1-sm(.6,1,b));D.px.value=H*Math.min(devicePixelRatio,1.75)*.96;lightDir(D.L.value,fxA);D.tint.value.set(hexOf(x));FX.pp=p}
 function kinoDiv(x,p){FX.P.visible=true;x.it.mesh.getWorldPosition(fxA);SUN.grp.getWorldPosition(fxB);const z=x.it.mesh.scale.x;for(let i=0;i<FX.N;i++){const [a,b,c,d]=FX.r[i],u=clp((p-a*.5)/.5),t=u*u,o=i*3,R=z*(1.15+.5*b)*(1-t*.5),an=c*6.283+u*5;if(u<=0||u>=1){FX.pos[o+1]=-9999;continue}FX.pos[o]=fxA.x+(fxB.x-fxA.x)*t+Math.cos(an)*R;FX.pos[o+1]=fxA.y+(fxB.y-fxA.y)*t+Math.sin(an)*R*.7;FX.pos[o+2]=fxA.z+(fxB.z-fxA.z)*t+Math.sin(an)*R}FX.P.geometry.attributes.position.needsUpdate=true}
 // galaktika tug'ilishi: yadro yonadi, yenglar buralib ochiladi
 function galSet(gi,k){const g=G[gi];g.gs=k;const e=e3(k);g.pts.visible=k>0;g.pts.scale.setScalar(Math.max(.001,.03+.97*e));g.pts.rotation.y=-(1-e)*7.5;g.cores.forEach((c,j)=>{if(!(gi===1&&j===1))c.visible=k>0;c.scale.setScalar((gi===1?30:j?7:26)*(.25+.75*sm(0,.5,k))*(1+.35*Math.sin(Math.PI*sm(.05,.6,k))))});if(g.bigPlanet){const b=Math.max(.001,sm(.35,.95,k));g.bigPlanet.scale.setScalar(b);g.bigRing.scale.setScalar(Math.max(.001,sm(.5,1,k)))}}
@@ -1199,7 +1201,7 @@ function tmFilm(now,dt){
   const bosh=k.k==='tug'&&p<T0-.012,qayt=k.k==='sot'&&p>.44;
   if(bosh){x.it.mesh.getWorldPosition(fxA);const h=clp(FX.S.h1.value);yolP(CD.t,Math.max(0,h*1.0));fxB.copy(fxA).sub(FX.S.S.value);CD.th=Math.atan2(fxB.x,fxB.z)+2.15-.75*h;CD.ph=1.33-.10*h;CD.r=(19-3*h+szOf(x,i)*3)*(MOB?1.4:1);CD.ox=MOB?0:-.1;tez=3.2}
   else if(qayt){const g=sm(.44,.72,p);yolP(CD.t,1-g);fxB.copy(FX.S.P.value).sub(FX.S.S.value);CD.th=Math.atan2(fxB.x,fxB.z)+.95+.35*g;CD.ph=1.16;const zz=szOf(x,i,true);CD.r=(zz*11*(1-g)+(20+16*SUN.grp.scale.x)*g)*(MOB?1.4:1);CD.ox=MOB?0:-.1;tez=2.6}
-  else if(x&&(k.k!=='qosh'||k.L.length===1)){const z=Math.max(szOf(x,i),szOf(x,i,true)),q=MOB?1.45:1;x.it.mesh.getWorldPosition(CD.t);G[x.gi].grp.getWorldPosition(fxA);const th0=Math.atan2(CD.t.x-fxA.x,CD.t.z-fxA.z)+.75,pp=k.k==='tug'?clp((p-T0)/(1-T0)):p;CD.th=th0+(k.k==='tug'?-.35+1.25*pp:.3*p);CD.ph=k.k==='tug'?1.20-.24*sm(0,.34,pp)+.42*sm(.40,.86,pp):1.24;
+  else if(x&&(k.k!=='qosh'||k.L.length===1)){const z=Math.max(szOf(x,i),szOf(x,i,true)),q=MOB?1.45:1;x.it.mesh.getWorldPosition(CD.t);G[x.gi].grp.getWorldPosition(fxA);const th0=Math.atan2(CD.t.x-fxA.x,CD.t.z-fxA.z)+.75,pp=k.k==='tug'?clp((p-T0)/(1-T0)):p;CD.th=th0+(k.k==='tug'?-.35+1.25*pp:.3*p);CD.ph=k.k==='tug'?1.13-.16*sm(0,.34,pp)+.40*sm(.40,.86,pp):1.24;
     CD.r=z*(k.k==='tug'?14.2-3.4*sm(.04,.36,pp)-5.7*sm(.36,.68,pp)+3.1*e3(clp((pp-.74)/.26)):k.k==='sot'?7.5+4*sm(SY,.44,p):k.k==='bol'?10:7.2)*q;CD.ox=MOB?0:-.13;CD.oy=MOB?.10:.02;yq=true;tez=2.3}
   else if(k.k==='gal'){G[k.g].grp.getWorldPosition(CD.t);CD.r=(k.g===0?96:74)*(1.12-.12*p)*(MOB?1.7:1);CD.ph=.86+.16*p;CD.th=(yangi?(TM.gt=cam.th):TM.gt)+.5*p;CD.ox=MOB?0:-.08;tez=1.5}
   else if(k.k==='ochilish'){SUN.grp.getWorldPosition(CD.t);CD.r=64;CD.ph=1.2;CD.th=cam.th+.1}
@@ -1266,7 +1268,7 @@ function frame(now){
     const w=Math.sin(Math.PI*p);kick=w*22;$('warp').style.opacity=(w*.95).toFixed(3);
     if(p>=1){const d=fl.done;fl=null;$('warp').style.opacity=0;d&&d()}
   }else if((st.lv==='u'||st.lv==='t'&&!TM.kino)&&!down&&!RM){cam.th+=dt*.02}
-  tmFrame(now,dt);applyCam(kick);{const kp=(st.lv==='p'||st.lv==='d'||st.lv==='t'&&TM.kino)?.9:.45;KEY.intensity+=(kp-KEY.intensity)*Math.min(1,dt*2);TM.yn=(TM.yn||0)+((TM.play&&TM.yon||0)-(TM.yn||0))*Math.min(1,dt*1.6);const off=KOFF.set(-1,.8-.38*TM.yn,.4-.72*TM.yn).applyQuaternion(C.quaternion).multiplyScalar(cam.r);KEY.position.copy(C.position).add(off);KEY.target.position.copy(cam.t);ATL.value.copy(KEY.position).sub(cam.t).normalize()}
+  tmFrame(now,dt);applyCam(kick);{const kp=(st.lv==='p'||st.lv==='d'||st.lv==='t'&&TM.kino)?.9+.75*TM.yn:.45;KEY.intensity+=(kp-KEY.intensity)*Math.min(1,dt*2);TM.yn=(TM.yn||0)+((TM.play&&TM.yon||0)-(TM.yn||0))*Math.min(1,dt*1.6);AMB.intensity=.7-.42*TM.yn;G.forEach(g=>g.L.intensity=g.L0*(1-.94*TM.yn));const off=KOFF.set(-1,.8-.38*TM.yn,.4-.60*TM.yn).applyQuaternion(C.quaternion).multiplyScalar(cam.r);KEY.position.copy(C.position).add(off);KEY.target.position.copy(cam.t);ATL.value.copy(KEY.position).sub(cam.t).normalize()}
   sunFrame(now,dt);
   if(G[1]&&G[1].bigPlanet&&!RM){G[1].bigPlanet.rotation.y+=dt*.12;G[1].bigRing.rotation.z+=dt*.03}
   if(COMP){try{COMP.render()}catch(e){COMP=null;R.render(S,C)}}else R.render(S,C);
