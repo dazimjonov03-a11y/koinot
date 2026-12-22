@@ -683,7 +683,7 @@ function openDI(g,it){
   const tabs=[[30,'1O'],[90,'3O'],[180,'6O'],[365,'1Y']];
   $('dTabs').innerHTML=h?tabs.map(([n,l])=>`<button role="tab" data-r="${n}" aria-selected="${n===DR}">${l}</button>`).join(''):'';
   const buys=it.buys||[];
-  $('dBuys').innerHTML=`<h3>Xaridlaringiz</h3>`+(buys.length?`<ul>${buys.map(b=>`<li><span>${esc(b.vaqt||b.sana.split('-').reverse().join('.'))}</span><b>+${esc(String(b.miqdor))} · ${b.taxminiy?'≈ ':''}${it.hist_cur==='$/g'?num(b.narx)+" so'm/g":($v?usd(b.narx):num(b.narx)+" so'm")}${b.izoh?' · '+esc(b.izoh):''}</b></li>`).join('')}</ul>${buys.some(b=>b.taxminiy)?'<p style="margin:6px 0 0;color:var(--mut);font-size:13px">≈ Binance bu xarid narxini ko\'rsatmaydi — o\'sha kunning birja narxi olingan.</p>':''}`:`<p style="margin:0;color:var(--mut)">Xarid tarixi hali kiritilmagan.</p>`);
+  $('dBuys').innerHTML=`<h3>Xaridlaringiz</h3>`+(buys.length?`<ul>${buys.map(b=>`<li><span>${esc(b.vaqt||b.sana.split('-').reverse().join('.'))}</span><b>+${esc(String(b.miqdor))} · ${b.taxminiy?'≈ ':''}${it.hist_cur==='$/g'?num(b.narx)+" so'm/g":($v?usd(b.narx):num(b.narx)+" so'm")}${b.izoh?' · '+esc(b.izoh):''}</b></li>`).join('')}</ul>${buys.some(b=>b.taxminiy)?'<p style="margin:6px 0 0;color:var(--mut);font-size:13px">≈ Binance bu xarid narxini ko\'rsatmaydi — o\'sha kunning birja narxi olingan.</p>':''}`:`<p style="margin:0;color:var(--mut)">Xarid tarixi hali kiritilmagan.</p>`)+((it.sells||[]).length?`<h3 style="margin-top:12px">Sotganlaringiz</h3><ul>${it.sells.map(b=>`<li><span>${esc(b.vaqt||b.sana.split('-').reverse().join('.'))}</span><b style="color:#ff8a5c">−${esc(String(b.miqdor))} · ${cur(b.narx)}</b></li>`).join('')}</ul>`:'');
   const dv=h&&h.div&&h.div.length?h.div:null;
   const tod=Date.now()/864e5;let nxt='';
   if(dv&&dv.length>=2){const gaps=dv.slice(1).map((x,i)=>x[0]-dv[i][0]).sort((a,b)=>a-b),gp=gaps[Math.floor(gaps.length/2)];let n=dv[dv.length-1][0];while(n<tod)n+=gp;nxt=`<li><span>Keyingi (taxminiy)</span><b style="color:#ffc94a">${dayStr(n)} · ≈ $${dv[dv.length-1][1]} / aksiya</b></li>`}
@@ -739,7 +739,7 @@ function openP(gi,k){
   $('pUp').innerHTML=it.p==null?'<span style="color:var(--mut)">Foyda ko\'rsatilmagan</span>':(it.p>=0?`▲ +${it.p.toFixed(2)}% foyda`:`<span style="color:#ff8a5c">▼ ${it.p.toFixed(2)}% zarar</span>`);
   const sh=it.v/g.items.reduce((a,b)=>a+b.v,0)*100;
   const rows=[['Miqdor',it.unit?it.d+' '+it.unit:(it.d<1?String(it.d):fmt(it.d)+' dona')],['Narx',$v?usd(it.pr):num(it.pr)+" so'm"]];
-  if(it.cost)rows.push(['Tannarx',usd(it.cost)]);
+  if(it.cost)rows.push(['Tannarx',$v?usd(it.cost):num(it.cost)+" so'm"]);
   if(it.nbu)rows.push(['NBU olish kursi',fmt(it.nbu.olish)+" so'm/g"],['NBU sotish kursi',fmt(it.nbu.sotish)+" so'm/g"]);
   if(it.kun!=null)rows.push(['Bugun',(it.kun>=0?'+':'')+it.kun.toFixed(2)+'%']);
   rows.push(['Qiymat',$v?usd(it.v):fmt(it.v)+" so'm"],['Galaktikadagi ulush',sh.toFixed(1)+'%']);
@@ -838,7 +838,7 @@ function frame(now){
   for(const l of LB){
     const on=l.lv(st)&&!fl;l.obj.getWorldPosition(v3);v3.project(C);
     const vis=on&&v3.z<1;l.el.classList.toggle('hide',!vis);
-    if(l.side!=null){if(vis){const px=(v3.x*.5+.5)*W,py=(-v3.y*.5+.5)*H,w=l.el.offsetWidth,h=l.el.offsetHeight,sg=px>W-300?-1:1,tx=Math.max(w/2+10,Math.min(W-w/2-10,px+sg*(MOB?70:150))),ty=Math.max((MOB?64:90)+h/2,py-(MOB?70:130));for(let pass=0;pass<3;pass++)for(const q of PLC){if(Math.abs(tx-q.x)<(w+q.w)/2+6&&Math.abs(ty-q.y)<(h+q.h)/2+6)ty=q.y+(h+q.h)/2+6}PLC.push({x:tx,y:ty,w,h});l.el.style.transform=`translate(${tx}px,${ty}px) translate(-50%,-50%)`;const ex=tx-sg*w/2,ey=ty+h/2-6;gl+=`<line x1="${px}" y1="${py}" x2="${ex}" y2="${ey}" stroke="${G[l.side].css}"/><circle cx="${px}" cy="${py}" r="3.5" fill="${G[l.side].css}"/><circle cx="${px}" cy="${py}" r="9" fill="none" stroke="${G[l.side].css}" opacity=".5"/>`}continue}
+    if(l.side!=null){if(vis){let px=(v3.x*.5+.5)*W,py=(-v3.y*.5+.5)*H,w=l.el.offsetWidth,h=l.el.offsetHeight,sg=px>W-300?-1:1,tx=Math.max(w/2+10,Math.min(W-w/2-10,px+sg*(MOB?70:150))),ty=Math.max((MOB?64:90)+h/2,py-(MOB?70:130));for(let pass=0;pass<3;pass++)for(const q of PLC){if(Math.abs(tx-q.x)<(w+q.w)/2+6&&Math.abs(ty-q.y)<(h+q.h)/2+6)ty=q.y+(h+q.h)/2+6}PLC.push({x:tx,y:ty,w,h});l.el.style.transform=`translate(${tx}px,${ty}px) translate(-50%,-50%)`;const ex=tx-sg*w/2,ey=ty+h/2-6;gl+=`<line x1="${px}" y1="${py}" x2="${ex}" y2="${ey}" stroke="${G[l.side].css}"/><circle cx="${px}" cy="${py}" r="3.5" fill="${G[l.side].css}"/><circle cx="${px}" cy="${py}" r="9" fill="none" stroke="${G[l.side].css}" opacity=".5"/>`}continue}
     if(vis){const off=l.it?l.dy*.4+Math.min(160,l.it.sz*H*.96/Math.max(1,C.position.distanceTo(l.obj.getWorldPosition(v4)))):l.dy;l.el.style.transform=`translate(${(v3.x*.5+.5)*W}px,${(-v3.y*.5+.5)*H+off}px) translate(-50%,${l.it?'0':'-50%'})`}
   }
   $('glines').innerHTML=gl;
