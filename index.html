@@ -987,7 +987,7 @@ function tmScene(i){let V=0,I=0,c=0;TM.gn=G.map(()=>0);
     if(on){const k=x.gi===2?1.2+1.4*Math.sqrt(v/Math.max(v,x.it.v)):.6+2.7*Math.sqrt(v/(x.gi===1?MXB:TM.mx));x.it.mesh.scale.setScalar(Math.max(.001,k*x.pop))}});
   G.forEach((g,k)=>{g.items.forEach(it=>{if(!TM.IT.some(x=>x.it===it))it.pv.visible=TM.gn[k]>0});const t=g.cur==='$'?g.tot*USD:g.tot;g.tmk=TM.gn[k]>0?.16+.84*Math.min(1,Math.sqrt(TM.gn[k]/t)):.03});
   const up=V>=I;SUN.map=SUN.map||SUN.mesh.material.map;if(SUN.mesh.material.map){SUN.mesh.material.map=null;SUN.mesh.material.needsUpdate=true}
-  const hol=V?(up?1:2):3;if(hol!==TM.up){TM.up=hol;const cc=new THREE.Color(V?(up?UPC:DNC):NTC);SUN.mesh.material.color.copy(cc).multiplyScalar(TM.kino?.62:.85);SUN.cor.forEach(q=>q.material.color.copy(cc))}
+  const hol=V?(up?1:2):3;if(hol!==TM.up){TM.up=hol;const cc=new THREE.Color(V?(up?UPC:DNC):NTC);SUN.mesh.material.color.copy(cc).lerp(new THREE.Color(0xffffff),.18).multiplyScalar(.95);SUN.cor.forEach(q=>q.material.color.copy(cc))}
   if(G[1].bigPlanet)G[1].bigPlanet.visible=G[1].bigRing.visible=TM.gn[1]>0;
   SUN.grp.scale.setScalar(.3+.7*Math.sqrt(Math.max(0,V)/totSom));return{V,I,c}}
 function tmHud(n,o){const F=o.V-o.I;
