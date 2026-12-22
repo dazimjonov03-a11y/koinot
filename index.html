@@ -1106,7 +1106,7 @@ function kinoKel(x,p,s){x.it.mesh.getWorldPosition(fxA);const z=szOf(x,TM.x-TM.n
   FX.st.material.uniforms.al.value*=.42;
   if(p>.03&&p<T0+.02){const h=clp(sm(.02,T0,p)*1.0),k=sm(.03,.07,p)*(1-sm(T0-.004,T0+.012,p)),kz=1.25+z*.62;yolP(fxB,h);yolP(fxC,Math.max(0,h-.05));fxC.subVectors(fxB,fxC).normalize();
     // dum kameraga qarab turadi, bosh harakat tomonda
-    const X=fxC.clone().negate(),Z=C.position.clone().sub(fxB).normalize(),Y=new THREE.Vector3().crossVectors(Z,X).normalize();Z.crossVectors(X,Y);FX.Mx.matrix.makeBasis(X,Y,Z);FX.ko.quaternion.setFromRotationMatrix(FX.Mx.matrix);const L=12*kz;FX.ko.scale.set(L,4*kz,1);FX.ko.position.copy(fxB).addScaledVector(X,L/2-kz);
+    const X=fxC.clone().negate(),Z=C.position.clone().sub(fxB).normalize(),Y=new THREE.Vector3().crossVectors(Z,X).normalize();Z.crossVectors(X,Y);FX.Mx.matrix.makeBasis(X,Y,Z);FX.ko.quaternion.setFromRotationMatrix(FX.Mx.matrix);const L=Math.max(2.2*kz,Math.min(12*kz,fxB.distanceTo(FX.S.S.value)-4.6*SUN.grp.scale.x+kz));FX.ko.scale.set(L,4*kz,1);FX.ko.position.copy(fxB).addScaledVector(X,L/2-L/12);
     FX.K.t.value=s;FX.K.al.value=k;FX.ko.visible=k>.003;FX.gl.position.copy(fxB);FX.gl.scale.setScalar(kz*7);FX.gl.material.opacity=.55*k;FX.li.position.copy(fxB);FX.li.intensity=2.2*k;FX.li.distance=40;if(k>.2)spark(fxB,3,.55*kz,X)}}
 function tugBur(x){x.it.mesh.getWorldPosition(fxA);G[x.gi].grp.getWorldPosition(fxB);return Math.atan2(fxA.x-fxB.x,fxA.z-fxB.z)+.75}
 function diskQo(o,x){o.rotation.order='YXZ';o.rotation.set(.30,x.bur,x.it.t.charCodeAt(0)%2?.17:-.17)}
