@@ -183,12 +183,12 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 <div class="tmt"><div class="tmd"><small>KUN</small><b id="tmD"></b></div><div class="tms" id="tmS"></div></div>
 <svg id="tmG" aria-hidden="true"></svg>
 <input id="tmR" type="range" aria-label="Kunni surish">
-<div class="tmb"><button id="tmPl" type="button">▶ BOSHLASH</button><button id="tmSp" type="button" aria-label="Tezlik">1×</button>
+<div class="tmb"><button id="tmPl" type="button">▶ BOSHLASH</button><button id="tmSp" type="button" aria-label="Tezlik">1×</button><button id="tmOv" type="button" aria-label="Ovoz">🔇</button>
 <label>dan <input id="tmA" type="date"></label><label>gacha <input id="tmB" type="date"></label><label class="kk">kunga o'tish <input id="tmK" type="date"></label><div id="tmC" class="tmc"></div></div>
 <p id="tmX"></p>
 </section>
 <div id="tmE" class="hide" role="status"></div>
-<div id="kr" aria-hidden="true"></div><div id="tmBig" aria-live="polite"></div>
+<video id="tmV" src="" playsinline muted preload="none" aria-hidden="true"></video><div id="tmF" aria-hidden="true"></div><div id="kr" aria-hidden="true"></div><div id="tmBig" aria-live="polite"></div>
 <style>
 #tmP{position:fixed;z-index:12;left:16px;right:16px;bottom:16px;padding:12px 18px 10px;background:rgba(4,10,22,.93);border:1px solid rgba(58,216,255,.45);box-shadow:0 0 40px rgba(58,216,255,.12)}
 .tmt{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 26px}
@@ -386,7 +386,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 #tmP.kino{display:flex;align-items:center;gap:22px;left:0;right:0;bottom:0;padding:12px 24px 14px;background:linear-gradient(transparent,rgba(2,4,10,.9) 45%);border:0;box-shadow:none}
 #tmP.kino::before{content:"";position:absolute;left:0;bottom:0;height:3px;width:var(--p,0%);background:var(--c);box-shadow:0 0 10px var(--c)}
 #tmP.kino #tmG,#tmP.kino #tmR,#tmP.kino #tmX,#tmP.kino .tmb label,#tmP.kino .tmc,#tmP.kino .tmd small{display:none}#tmP.kino .tmt{flex:1;flex-wrap:nowrap;order:2}#tmP.kino .tmb{order:1;margin:0;flex-wrap:nowrap}
-#kr{position:fixed;inset:0;z-index:8;pointer-events:none}#kr::before,#kr::after{content:"";position:absolute;left:0;right:0;height:0;background:#000;transition:height 1.1s cubic-bezier(.3,.7,.2,1)}#kr::before{top:0}#kr::after{bottom:0}body:has(#top.kn) #kr::before{height:8.5vh}body:has(#top.kn) #kr::after{height:10.5vh}@media (max-width:700px){#kr{display:none}}#top.kn~#coord,body:has(#top.kn) #coord{opacity:0}#top.kn .brand,#top.kn #crumb{opacity:.35}
+#tmV{position:fixed;inset:0;z-index:7;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none;background:#000;visibility:hidden}#tmF{position:fixed;inset:0;z-index:7;opacity:0;pointer-events:none;background:radial-gradient(circle at 50% 48%,#fffaf0 0,#ffe6b8 22%,rgba(255,196,120,.75) 48%,rgba(120,70,30,.35) 100%)}#tmOv{display:none}#tmP.kino #tmOv{display:inline-block}#kr{position:fixed;inset:0;z-index:8;pointer-events:none}#kr::before,#kr::after{content:"";position:absolute;left:0;right:0;height:0;background:#000;transition:height 1.1s cubic-bezier(.3,.7,.2,1)}#kr::before{top:0}#kr::after{bottom:0}body:has(#top.kn) #kr::before{height:8.5vh}body:has(#top.kn) #kr::after{height:10.5vh}@media (max-width:700px){#kr{display:none}}#top.kn~#coord,body:has(#top.kn) #coord{opacity:0}#top.kn .brand,#top.kn #crumb{opacity:.35}
 @media (max-width:700px){#tmP.kino{display:block;padding:10px 12px 14px}#tmP.kino .tmt{flex-wrap:wrap;margin-top:8px}#tmP.kino .tms div:nth-child(2),#tmP.kino .tms div:nth-child(4){display:none}#tmBig{bottom:170px}}
 /* ingichka surgich va ixcham chap panel */
 *{scrollbar-width:thin;scrollbar-color:rgba(58,216,255,.45) transparent}
@@ -633,9 +633,14 @@ const TQ=[];const PH=(c=>{const t=new THREE.DataTexture(new Uint8Array(c),1,1,TH
 function planetMat(type,hex,seed,cb){const glow=['lava','tech','electric'].includes(type),met=type==='metal'||type==='gold';
   const m=new THREE.MeshStandardMaterial({map:PHW,bumpMap:PHG,bumpScale:.01,emissiveMap:glow?PHB:null,color:new THREE.Color(hex).multiplyScalar(.75),roughness:met?.68:(type==='ice'?.6:.88),metalness:met?.3:.03,
     emissive:new THREE.Color(hex).multiplyScalar(type==='gold'?.05:.07),emissiveIntensity:1});
-  TQ.push(()=>{const tx=ptex(type,hex,seed);m.color.set(0xffffff);m.map=tx.map;m.bumpMap=tx.bump;m.bumpScale=type.match(/gas|storm|electric|oil/)?.006:.04;
+  TQ.push(()=>{if(m.roughnessMap)return;const tx=ptex(type,hex,seed);m.color.set(0xffffff);m.map=tx.map;m.bumpMap=tx.bump;m.bumpScale=type.match(/gas|storm|electric|oil/)?.006:.04;
     if(glow){m.emissive.set(0xffffff);m.emissiveMap=tx.emi;m.emissiveIntensity=1.1}cb&&cb(tx)});
   return{m}}
+const YER={m:[],go(){if(!YER.m.length||YER.b)return;YER.b=1;const L=new THREE.TextureLoader(),T=n=>new Promise((a,b)=>L.load('kino/'+n,t=>{t.wrapS=THREE.RepeatWrapping;t.anisotropy=8;a(t)},0,b));
+ Promise.all([T('yer.jpg'),T('yer_r.jpg'),T('bulut.jpg')]).then(([c,r,b])=>YER.m.forEach(([m,it,ty],k)=>{const o=(t,x)=>{const q=t.clone();q.offset.x=x;q.needsUpdate=true;return q},s=[.0,.28,.61][k%3];
+  m.map=o(c,s);m.roughnessMap=o(r,s);m.bumpMap=m.roughnessMap;m.bumpScale=.012;m.roughness=.95;m.metalness=0;m.color.set(ty==='jungle'?(k%2?0xd9ffd2:0xc9f3e6):0xffffff).multiplyScalar(1.25);m.emissive.multiplyScalar(.12);m.needsUpdate=true;
+  if(it.cloud){const q=it.cloud.material;q.map=null;q.alphaMap=o(b,s+.4);q.color.set(0xffffff);q.opacity=.92;q.needsUpdate=true}})).catch(()=>{})}};
+setTimeout(()=>YER.go(),1500);
 const ATC={earth:0x6fb6ff,jungle:0x9dffb0,ice:0xbfe4ff,gas:null,storm:0x9aa8ff,electric:0x5fd0ff,lava:0xff7a2a,tech:0x76ff3a,oil:0xa58cff,desert:0xffc89a,rust:0xff9a6a,metal:0x9fc4ff,gold:0xffd36a};
 
 /* galaxies */
@@ -661,7 +666,7 @@ G.forEach((g,gi)=>{
   g.items.forEach((it,k)=>{
     const sz=gi===2?2.6:.7+2.6*Math.sqrt(it.v/max),orb=(gi===2?12:(gi===1?19:9))+k*(gi===0?3.7:4.6),pv=new THREE.Group();pv.rotation.y=k*2.39996+gi;grp.add(pv);
     const hsl={};new THREE.Color(g.hex).getHSL(hsl);const ph=new THREE.Color().setHSL((hsl.h+(k%3-1)*.045+1)%1,hsl.s,.6);
-    const [ty,thx]=ptype(it.t,gi,k);it.ptype=ty;const pm=planetMat(ty,thx,k*13+gi*101+it.t.length*7,tx=>{if(tx.cloud&&it.cloud)it.cloud.material.map=tx.cloud});const m=new THREE.Mesh(new THREE.SphereGeometry(1,MOB?32:48,MOB?20:32),pm.m);if(['earth','jungle','storm'].includes(ty)){const cs=new THREE.Mesh(new THREE.SphereGeometry(1.015,MOB?24:40,MOB?16:28),new THREE.MeshStandardMaterial({map:PHT,transparent:true,depthWrite:false,roughness:1}));m.add(cs);it.cloud=cs}m.add(atmo(ATC[ty]||thx,ty==='gas'?.45:.7));
+    const [ty,thx]=ptype(it.t,gi,k);it.ptype=ty;const pm=planetMat(ty,thx,k*13+gi*101+it.t.length*7,tx=>{if(tx.cloud&&it.cloud&&!it.cloud.material.alphaMap)it.cloud.material.map=tx.cloud});const m=new THREE.Mesh(new THREE.SphereGeometry(1,MOB?32:48,MOB?20:32),pm.m);if(['earth','jungle','storm'].includes(ty)){const cs=new THREE.Mesh(new THREE.SphereGeometry(1.015,MOB?24:40,MOB?16:28),new THREE.MeshStandardMaterial({map:PHT,transparent:true,depthWrite:false,roughness:1}));m.add(cs);it.cloud=cs}if(ty==='earth'||ty==='jungle')YER.m.push([pm.m,it,ty]);m.add(atmo(ATC[ty]||thx,ty==='gas'?.45:.7));
     m.scale.setScalar(sz);m.position.x=orb;pv.add(m);
     const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color:it.kun!=null?(it.kun>=0?0x45f0a8:0xff5a3d):(it.p==null?ph:(it.p>=0?0x45f0a8:0xff6a3d)),transparent:true,opacity:.14,depthWrite:false,blending:THREE.AdditiveBlending}));m.add(halo);halo.scale.set(2.7,2.7,1);
     if(it.p!=null&&it.p>=100){const ring=new THREE.Mesh(new THREE.RingGeometry(1.45,2.35,96),new THREE.MeshStandardMaterial({map:ringTex(thx,k+gi*17),side:THREE.DoubleSide,transparent:true,depthWrite:false,roughness:.9,emissive:new THREE.Color(thx).multiplyScalar(.25)}));ring.rotation.x=Math.PI/2.3;m.add(ring)}
@@ -947,6 +952,7 @@ document.addEventListener('click',e=>{
   else if(b.id==='dvBtn')goV();
   else if(b.id==='tmBtn')goT();
   else if(b.id==='tmPl')tmPlay(!TM.play);
+  else if(b.id==='tmOv'){vOv=!vOv;try{localStorage.setItem('tmOvoz',vOv?'1':'0')}catch(e){}vOvoz()}
   else if(b.id==='tmSp'){TM.sp=TM.sp===1?2:TM.sp===2?4:TM.sp===4?.5:1;b.textContent=TM.sp+'×'}
   else if(b.dataset.t){const [x,y]=b.dataset.t.split(',').map(Number);tmRange(x,y,x);tmPlay(true)}
   else if(b.dataset.go==='p'&&st.lv==='d')goP(st.g,st.k);
@@ -1161,6 +1167,16 @@ function kinoDiv(x,p){FX.P.visible=true;x.it.mesh.getWorldPosition(fxA);SUN.grp.
 function galSet(gi,k){const g=G[gi];g.gs=k;const e=e3(k);g.pts.visible=k>0;g.pts.scale.setScalar(Math.max(.001,.03+.97*e));g.pts.rotation.y=-(1-e)*7.5;g.cores.forEach((c,j)=>{if(!(gi===1&&j===1))c.visible=k>0;c.scale.setScalar((gi===1?30:j?7:26)*(.25+.75*sm(0,.5,k))*(1+.35*Math.sin(Math.PI*sm(.05,.6,k))))});if(g.bigPlanet){const b=Math.max(.001,sm(.35,.95,k));g.bigPlanet.scale.setScalar(b);g.bigRing.scale.setScalar(Math.max(.001,sm(.5,1,k)))}}
 function orbSet(on){TM.IT.forEach(x=>{if(x.ol)x.ol.visible=!on||x.it.tv>0});G.forEach(g=>g.items.forEach(it=>{if(it.halo)it.halo.visible=!on}))}
 function kinoGeo(on){TM.IT.forEach(x=>{x.it.mesh.geometry=on?x.g1:x.g0});G.forEach((g,k)=>{if(!on)galSet(k,1)});orbSet(on);TM.yaqin=0}
+// tayyor kino parchalari: aksiya -> fayl. Fayl yuklanmagan bo'lsa jonli tug'ilish ishlaydi
+const KV={HMKB:'yer',VOO:'yer'},VT0=9.15,VT1=9.62;let vOv=false;try{vOv=localStorage.getItem('tmOvoz')==='1'}catch(e){}
+function vOvoz(){const v=$('tmV');v.muted=!vOv;$('tmOv').textContent=vOv?'🔊':'🔇'}
+function vTayyor(){const v=$('tmV');if(!v.dataset.f){v.dataset.f='yer';v.preload='auto';fetch('kino/yer.mp4').then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{v.src=URL.createObjectURL(b);v.load()}).catch(()=>{delete v.dataset.f})}vOvoz()}
+function vOch(x){const v=$('tmV'),n=KV[x.it.t];if(!n||v.dataset.f!==n||v.readyState<3||v.error)return false;v.currentTime=0;return true}
+function vYop(){const v=$('tmV');if(!v.paused)v.pause();v.style.opacity=0;v.style.visibility='hidden';$('tmF').style.opacity=0;TM.yop=0;TM.vt=-1}
+// t — sahna boshidan soniya: video 0..9.6, keyin jonli sayyora
+function vKadr(t){const v=$('tmV'),o=sm(0,.30,t)*(1-sm(VT0+.12,VT1,t));if(t>VT1+.05){if(!v.paused)v.pause();v.style.visibility='hidden'}else{v.style.visibility='visible';v.style.opacity=o.toFixed(3);if(!window.HALT){v.playbackRate=TM.sp;v.volume=1-sm(VT0-.15,VT1,t);if(TM.play&&v.paused)v.play().catch(()=>{});if(Math.abs(v.currentTime-t)>.28)v.currentTime=t}}
+  const q=(t-VT0-.18);$('tmF').style.opacity=(q<0?Math.exp(-Math.pow(q/.10,2)):Math.exp(-q*3.4)).toFixed(3);TM.yop=o>.995&&t<8.3?1:0;TM.vt=t}
+function vP(t){return t<5.3?.215+.445*t/5.3:t<VT0?.66+.18*(t-5.3)/(VT0-5.3):.84+.16*clp((t-VT0)/(TUGD-VT0))}
 function tmKadr(){
   const K=[];let t=0,d=Math.round(TM.x);const boshi=d<=TM.a;const push=(dur,o)=>{K.push({t0:t,dur,...o});t+=dur};
   const days=Object.keys(TM.EV).map(Number).filter(n=>(boshi?n>=d:n>d)&&n<=TM.b).sort((a,b)=>a-b),i0=d-TM.n0,bor=G.map((_,k)=>TM.IT.some(x=>x.gi===k&&(boshi?(i0?x.Q[i0-1]:0):x.Q[i0])>0));
@@ -1176,8 +1192,8 @@ const CD={t:new THREE.Vector3(),r:40,ph:1.15,th:.35,ox:0,oy:0};
 function katta(h,s,c){const e=$('tmBig');if(!h){e.classList.remove('on');return}e.style.setProperty('--k',c||'#3ad8ff');e.innerHTML=`<b>${esc(h)}</b><span>${s}</span>`;e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}
 function shu(x,n,s){const E=x.E.filter(e=>e.n===n&&e.s===s),q=E.reduce((a,e)=>a+e.m,0),v=E.reduce((a,e)=>a+Math.abs(e.q*e.p*x.f),0),b=x.it.t==='NBU'?q.toFixed(1)+' g':q>=1?fmt(q)+' dona':(+q.toFixed(5))+' dona';return b+' · '+fmt(v)+" so'm"}
 function tmFilm(now,dt){
-  TM.f+=dt*TM.sp;let ki=Math.max(0,TM.ki);while(ki<TM.K.length-1&&TM.f>=TM.K[ki].t0+TM.K[ki].dur)ki++;const k=TM.K[ki],p0=clp((TM.f-k.t0)/k.dur),yangi=ki!==TM.ki,sv=k.k==='tug'?tugT(p0):null,p=sv?sv[0]:p0;
-  if(yangi){TM.ki=ki;fxOff();const n=k.b,i=n-TM.n0;
+  TM.f+=dt*TM.sp;let ki=Math.max(0,TM.ki);while(ki<TM.K.length-1&&TM.f>=TM.K[ki].t0+TM.K[ki].dur)ki++;const k=TM.K[ki],p0=clp((TM.f-k.t0)/k.dur),yangi=ki!==TM.ki,vid=k.k==='tug'&&(yangi?(k.v=vOch(k.L[0])):k.v),sv=k.k==='tug'&&!vid?tugT(p0):null,p=sv?sv[0]:vid?vP(p0*k.dur):p0;
+  if(yangi){TM.ki=ki;fxOff();vYop();const n=k.b,i=n-TM.n0;
     // shu kunning hali ko'rsatilmagan voqealari kutib turadi
     TM.IT.forEach(x=>{x.ph=1;x.pop=1});if(k.a===k.b)for(let z=ki;z<TM.K.length&&TM.K[z].a===k.a&&TM.K[z].b===k.b;z++)if('tug qosh sot'.includes(TM.K[z].k))TM.K[z].L.forEach(x=>{x.ph=0});
     const x=k.L&&k.L[0],kn=dayStr(n).slice(0,10);
@@ -1216,6 +1232,7 @@ function tmFilm(now,dt){
   TM.yaqin=yq||bosh?(k.k==='tug'?2:1):0;const z1=1-Math.exp(-dt*tez*Math.max(1,TM.sp)),dth=((CD.th-cam.th)%6.2832+9.4248)%6.2832-3.1416;
   if(yq){if(yangi||TM.kq!==x){TM.kq=x;TM.kd=cam.t.distanceTo(CD.t)}TM.kd*=1-z1;const D0=cam.t.distanceTo(CD.t);if(D0>TM.kd&&D0>0)cam.t.lerp(CD.t,1-TM.kd/D0)}else{TM.kq=null;cam.t.lerp(CD.t,z1)}
   cam.r*=Math.pow(CD.r/cam.r,z1);cam.ph+=(CD.ph-cam.ph)*z1;cam.th+=dth*z1*.7;cam.ox+=(CD.ox-cam.ox)*z1;cam.oy+=(CD.oy-cam.oy)*z1;if(TM.sil>.004&&!RM&&k.k==='tug'){const q=TM.sil*.016;cam.ox+=Math.sin(TM.f*71)*q;cam.oy+=Math.sin(TM.f*83+1)*q}
+  if(vid){const t=p0*k.dur,z=szOf(x,i),g=e3(clp((t-VT0)/(TUGD-VT0-.2)));vKadr(t);if(t<VT0+.02||yangi){x.it.mesh.getWorldPosition(cam.t);cam.r=z*3.75;cam.ph=1.36;cam.th=(x.bur||0)+.75;cam.ox=0;cam.oy=0}else{const q=MOB?1.45:1;x.it.mesh.getWorldPosition(cam.t);cam.r=z*(3.75+3.9*g)*(MOB?1+.45*g:1);cam.ph=1.36;cam.th=(x.bur||0)+.75+.16*g;cam.ox=(MOB?0:-.13)*g;cam.oy=.02*g}TM.sil=0}
   if(now-(TM.ht||0)>70||yangi){TM.ht=now;tmHud(n,o)}
   if(p>=1&&ki===TM.K.length-1)tmPlay(false);
 }
@@ -1234,15 +1251,15 @@ function tmRange(a,b,go){
 function tmKeng(){fly({t:new THREE.Vector3(),r:MOB?400:innerWidth/innerHeight>1.5?205:250,th:.35,ph:1.02,ox:0,oy:MOB?.2:.15},1100)}
 function tmPlay(on){const oldin=TM.kino;TM.play=TM.kino=on;$('tmP').classList.toggle('kino',on);$('top').classList.toggle('kn',on);
   kinoGeo(on);if(on){if(TM.x>=TM.b)TM.x=TM.a;show('tmE',0);TM.up=null;tmKadr();fl=null;$('warp').style.opacity=0;if(TM.x<=TM.a){SUN.grp.getWorldPosition(cam.t);cam.r=46;cam.ph=1.2}}
-  else{fxOff();katta('');TM.IT.forEach(x=>{x.ph=1;x.pop=1});TM.le=Math.round(TM.x);if(st.lv==='t'){tmRange(TM.a,TM.b);if(oldin)tmKeng()}}
+  else{fxOff();vYop();katta('');TM.IT.forEach(x=>{x.ph=1;x.pop=1});TM.le=Math.round(TM.x);if(st.lv==='t'){tmRange(TM.a,TM.b);if(oldin)tmKeng()}}
   $('tmPl').textContent=on?"❚❚ TO'XTATISH":'▶ FILMNI BOSHLASH'}
 function goT(){
-  st.lv='t';crumbs();show('uHud',0);show('radar',0);show('tmP',1);SUN.face.visible=false;
+  vTayyor();  st.lv='t';crumbs();show('uHud',0);show('radar',0);show('tmP',1);SUN.face.visible=false;
   const Y=[];for(let y=+isoN(TM.n0).slice(0,4);y<=+isoN(TM.n1).slice(0,4);y++)Y.push(y);const cl=v=>Math.max(TM.n0,Math.min(TM.n1,v));
   $('tmC').innerHTML=[['1 OY',TM.n1-30,TM.n1],['3 OY',TM.n1-91,TM.n1],['6 OY',TM.n1-182,TM.n1],...Y.map(y=>[y,toDay(y+'-01-01'),toDay(y+'-12-31')]),...(Y.length>1?[['HAMMASI',TM.n0,TM.n1]]:[])].map(([l,a,b])=>`<button type="button" data-t="${cl(a)},${cl(b)}">${l}</button>`).join('');
   tmRange(TM.n0,TM.n1,TM.n0);if(RM)tmKeng();tmPlay(!RM);
 }
-function tmExit(){TM.play=TM.kino=false;TM.up=null;fxOff();kinoGeo(false);katta('');$('tmP').classList.remove('kino');$('top').classList.remove('kn');TM.IT.forEach(x=>{x.ph=1;x.pop=1});show('tmP',0);show('tmE',0);SUN.face.visible=true;SUN.grp.scale.setScalar(1);if(SUN.map){SUN.mesh.material.map=SUN.map;SUN.mesh.material.color.set(0xffffff);SUN.mesh.material.needsUpdate=true;SUN.cor.forEach(q=>q.material.color.set(SUN.col))}if(G[1].bigPlanet)G[1].bigPlanet.visible=G[1].bigRing.visible=true;TM.IT.forEach(x=>{x.it.tv=0;x.it.pv.visible=!x.it.sot;x.it.mesh.scale.setScalar(x.it.sz)});G.forEach(g=>{g.tmk=1;g.items.forEach(it=>{it.pv.visible=true})})}
+function tmExit(){vYop();TM.play=TM.kino=false;TM.up=null;fxOff();kinoGeo(false);katta('');$('tmP').classList.remove('kino');$('top').classList.remove('kn');TM.IT.forEach(x=>{x.ph=1;x.pop=1});show('tmP',0);show('tmE',0);SUN.face.visible=true;SUN.grp.scale.setScalar(1);if(SUN.map){SUN.mesh.material.map=SUN.map;SUN.mesh.material.color.set(0xffffff);SUN.mesh.material.needsUpdate=true;SUN.cor.forEach(q=>q.material.color.set(SUN.col))}if(G[1].bigPlanet)G[1].bigPlanet.visible=G[1].bigRing.visible=true;TM.IT.forEach(x=>{x.it.tv=0;x.it.pv.visible=!x.it.sot;x.it.mesh.scale.setScalar(x.it.sz)});G.forEach(g=>{g.tmk=1;g.items.forEach(it=>{it.pv.visible=true})})}
 function tmFrame(now,dt){
   if(st.lv!=='t')return;if(TM.et&&now-TM.et>2600){show('tmE',0);TM.et=0}
   if(TM.play)tmFilm(now,dt);
@@ -1273,7 +1290,7 @@ function frame(now){
   tmFrame(now,dt);applyCam(kick);{const kp=(st.lv==='p'||st.lv==='d'||st.lv==='t'&&TM.kino)?.9+.10*TM.yn:.45;KEY.intensity+=(kp-KEY.intensity)*Math.min(1,dt*2);TM.yn=(TM.yn||0)+((TM.play&&TM.yon||0)-(TM.yn||0))*Math.min(1,dt*1.6);AMB.intensity=.7-.42*TM.yn;G.forEach(g=>g.L.intensity=g.L0*(1-.94*TM.yn));const off=KOFF.set(-1,.8-.30*TM.yn,.4-.62*TM.yn).applyQuaternion(C.quaternion).multiplyScalar(cam.r);KEY.position.copy(C.position).add(off);KEY.target.position.copy(cam.t);ATL.value.copy(KEY.position).sub(cam.t).normalize()}
   sunFrame(now,dt);
   if(G[1]&&G[1].bigPlanet&&!RM){G[1].bigPlanet.rotation.y+=dt*.12;G[1].bigRing.rotation.z+=dt*.03}
-  if(COMP){try{COMP.render()}catch(e){COMP=null;R.render(S,C)}}else R.render(S,C);
+  if(TM.yop&&st.lv==='t'&&TM.play);else if(COMP){try{COMP.render()}catch(e){COMP=null;R.render(S,C)}}else R.render(S,C);
   let gl='';const PLC=[];
   for(const l of LB){
     const on=l.lv(st)&&!fl;l.obj.getWorldPosition(v3);v3.project(C);
