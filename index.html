@@ -100,7 +100,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 <div id="uBugun"></div>
 <div id="uRows"></div>
 <div class="mix" id="uMix"></div>
-<button id="histBtn" type="button">◉ PORTFEL TARIXI</button>
+<div class="btn2"><button id="histBtn" type="button">◉ TARIX</button><button id="dvBtn" type="button">◉ DIVIDEND</button></div>
 <p class="note">Galaktikani bosing — ichiga uchib kiramiz</p>
 </section>
 <style>
@@ -177,6 +177,24 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 #pR{top:auto;bottom:12px;max-height:min(40vh,300px);overflow-y:auto}
 #pL h2{font-size:30px}.pname{font-size:16px;margin-bottom:4px}#pL .tot{font-size:22px}
 }
+</style>
+
+<section id="dvd" class="hide" aria-label="Dividendlar"><div class="dhead"><div class="dtitle"><small>KOINOT // DIVIDENDLAR</small><h2>DIVIDEND</h2><div class="pname">Aksiyani sotmasdan keladigan pul</div></div><div class="dstats" id="dvS"></div></div>
+<div class="whatif"><label for="dvI">PUL QO'SHSAM</label><input id="dvI" type="number" inputmode="decimal" min="0" step="any" placeholder="100000"><span>so'm</span><div id="dvO"></div></div>
+<div class="dvg"><div><h3>Yillik taxmin, hozirgi aksiyalaringiz bilan</h3><div id="dvB"></div><p class="dvn" id="dvN"></p></div><div><h3>2026-yilda kelgan pul</h3><ul id="dvK"></ul></div></div></section>
+<style>
+#dvd{overflow-y:auto;position:fixed;z-index:12;left:16px;right:16px;top:78px;bottom:16px;display:flex;flex-direction:column;gap:16px;padding:20px 22px;background:rgba(4,10,22,.95);border:1px solid #ffc94a;--hc:#ffc94a;box-shadow:0 0 60px rgba(255,201,74,.15)}
+.dvg{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px}
+.dvg h3{margin:0 0 10px;font:600 12px Orbitron,sans-serif;letter-spacing:.12em;color:#ffc94a}
+.dvr{display:grid;grid-template-columns:64px minmax(0,1fr) 190px;gap:12px;align-items:center;padding:7px 0;border-bottom:1px dashed rgba(255,201,74,.16);font-size:16px}
+.dvr b{font:600 13px Orbitron,sans-serif;color:#f4fbff}.dvr>span{text-align:right;color:var(--mut);white-space:nowrap}.dvr>span strong{color:#f4fbff;font-weight:600}
+.dvb{height:14px;background:rgba(255,255,255,.06)}.dvb i{display:block;height:100%;background:#ffc94a;box-shadow:0 0 10px rgba(255,201,74,.6)}
+.dvb i.t{background:repeating-linear-gradient(45deg,rgba(255,201,74,.55) 0 4px,transparent 4px 8px);box-shadow:none;border:1px solid rgba(255,201,74,.6)}
+#dvK{list-style:none;margin:0;padding:0;font-size:16px}#dvK li{display:grid;grid-template-columns:64px 1fr auto;gap:10px;padding:8px 0;border-bottom:1px dashed rgba(255,201,74,.16)}#dvK span{color:var(--mut)}#dvK b{color:#45f0a8;font-weight:600}
+.dvn{margin:12px 0 0;font-size:15px;color:var(--mut);max-width:70ch}
+.btn2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.btn2 button{letter-spacing:.1em!important}
+#dvBtn{margin-top:8px;min-height:42px;background:rgba(255,201,74,.08);border:1px solid rgba(255,201,74,.5);color:#ffc94a;font:600 12px Orbitron,sans-serif}
+@media (max-width:700px){#dvd .dhead{display:block}#dvd .dstats{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px;margin-top:10px;width:auto}#dvd .st{min-width:0}#dvd{left:8px;right:8px;top:70px;bottom:8px;padding:14px}.dvg{grid-template-columns:1fr;gap:20px}.dvr{grid-template-columns:56px 1fr;gap:4px 10px}.dvr>span{grid-column:1/-1;text-align:left}#dvBtn{min-height:38px;margin-top:6px}}
 </style>
 
 <section id="deep" class="hide" aria-label="Chuqur tahlil">
@@ -651,6 +669,7 @@ function crumbs(){
   if(st.g>=0)c.push(`<i>›</i><button data-go="g">${esc(G[st.g].name)}</button>`);
   if(st.k>=0)c.push(`<i>›</i><button data-go="p">${esc(G[st.g].items[st.k].t)}</button>`);
   if(st.lv==='d')c.push(`<i>›</i><button data-go="d">Grafik</button>`);
+  if(st.lv==='v')c.push(`<i>›</i><button data-go="v">Dividendlar</button>`);
   if(st.lv==='h')c.push(`<i>›</i><button data-go="h">Portfel tarixi</button>`);
   $('crumb').innerHTML=c.join('');
   $('back').classList.toggle('hide',st.lv==='u');foot();
@@ -658,7 +677,7 @@ function crumbs(){
 function show(id,on){$(id).classList.toggle('hide',!on)}
 function foot(){$('foot').classList.toggle('hide',st.lv!=='u')}
 function goU(){
-  closeD();st.lv='u';st.g=-1;st.k=-1;crumbs();focus();closeP();show('gHud',0);show('uHud',1);show('radar',1);
+  closeD();show('dvd',0);st.lv='u';st.g=-1;st.k=-1;crumbs();focus();closeP();show('gHud',0);show('uHud',1);show('radar',1);
   fly(V(),2200,()=>{scramble($('uTot'),fmt(totSom))});
 }
 function goG(gi,fromP){
@@ -680,6 +699,16 @@ function goD(){
   const g=G[st.g],it=g.items[st.k];if(!it)return;
   st.lv='d';crumbs();closeP();
   fly({tf:()=>wp(it),r:it.sz*1.25+.6,th:cam.th+.9,ph:1.45,ox:0,oy:0},1600,()=>openD(st.g,st.k));
+}
+function goV(){
+  const V=D.dividend;if(!V)return;st.lv='v';crumbs();show('uHud',0);show('radar',0);show('dvd',1);
+  const g=G[0],R=g.items.map(it=>({it,h:V.har_dona[it.t]||0,t:V.tolagan.includes(it.t)})).map(r=>({...r,y:r.h*r.it.d,f:r.h/r.it.pr*100})).sort((a,b)=>b.y-a.y),J=R.reduce((a,r)=>a+r.y,0),JT=R.filter(r=>r.t).reduce((a,r)=>a+r.y,0),KL=V.kelgan.reduce((a,x)=>a+x.som,0),mx=R[0].y||1;
+  $('dvS').innerHTML=[['2026 da keldi',fmt(KL)+" so'm"],['Yiliga taxminan',fmt(J)+" so'm"],['Oyiga o\'rtacha',fmt(J/12)+" so'm"],['GoInvest\'ga nisbatan',(J/g.tot*100).toFixed(1)+'% yiliga']].map(([a,b])=>`<div class="st"><span>${a}</span><b>${esc(b)}</b></div>`).join('');
+  $('dvB').innerHTML=R.map(r=>`<div class="dvr"><b>${esc(r.it.t)}</b>${r.h?`<div class="dvb"><i class="${r.t?'':'t'}" style="width:${Math.max(.6,r.y/mx*100).toFixed(1)}%"></i></div><span><strong>${fmt(r.y)} so'm</strong> · ${r.f.toFixed(1)}%</span>`:`<span style="grid-column:2/-1;text-align:left">dividend ma'lumoti yo'q</span>`}</div>`).join('');
+  $('dvN').textContent=`To'liq rang — 2026 da sizga haqiqatan to'lagan (${fmt(JT)} so'm). Yo'l-yo'l — ilovada dividend foizi bor, lekin sizga hali pul kelmagan (${fmt(J-JT)} so'm). Aniq summani kompaniya har yili o'zi belgilaydi.`;
+  $('dvK').innerHTML=[...V.kelgan].reverse().map(x=>`<li><strong>${esc(x.t)}</strong><span>${esc(x.vaqt)}</span><b>+${fmt(x.som)} so'm</b></li>`).join('')+`<li><strong>JAMI</strong><span></span><b>${fmt(KL)} so'm</b></li>`;
+  const inp=$('dvI'),hs=()=>{const a=parseFloat(inp.value)||0,s=a||100000;$('dvO').innerHTML=(a?'':`Masalan, ${fmt(s)} so'mga: `)+R.filter(r=>r.t&&r.h).sort((x,y)=>y.f-x.f).slice(0,3).map(r=>{const n=Math.floor(s/r.it.pr);return `${esc(r.it.t)} ${fmt(n)} dona → <b>+${fmt(n*r.h)}</b>`}).join(' · ')+` so'm yiliga`};
+  inp.value='';inp.oninput=hs;hs();
 }
 function goH(){
   const t=TARIX.filter(r=>r.jami);st.lv='h';crumbs();show('uHud',0);show('radar',0);
@@ -821,7 +850,7 @@ function buildRet(g,it,sh){
   $('rT').innerHTML=RET.txt.map(([t,cc],i)=>`<text data-i="${i}" style="fill:${cc}">${esc(t)}</text>`).join('');
 }
 let RET=null;
-function back(){if(st.lv==='h'){closeD();st.lv='u';crumbs();show('uHud',1);show('radar',1);return}if(st.lv==='d')goP(st.g,st.k);else if(st.lv==='p')goG(st.g,true);else if(st.lv==='g')goU()}
+function back(){if(st.lv==='v'){show('dvd',0);st.lv='u';crumbs();show('uHud',1);show('radar',1);return}if(st.lv==='h'){closeD();st.lv='u';crumbs();show('uHud',1);show('radar',1);return}if(st.lv==='d')goP(st.g,st.k);else if(st.lv==='p')goG(st.g,true);else if(st.lv==='g')goU()}
 
 /* ---------- input ---------- */
 let down=null,last=null,mx=0,my=0;
@@ -836,7 +865,7 @@ const ray=new THREE.Raycaster(),pt=new THREE.Vector2();
 cv.addEventListener('pointerup',e=>{
   if(!down)return;const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;if(moved>7||fl)return;
   pt.set(e.clientX/W*2-1,-(e.clientY/H)*2+1);ray.setFromCamera(pt,C);
-  if(st.lv==='d'||st.lv==='h')return;
+  if(st.lv==='d'||st.lv==='h'||st.lv==='v')return;
   if(st.lv!=='u'){const ph=ray.intersectObjects(pHits.filter(m=>m.userData.g===st.g&&m.visible),false)[0];if(ph){if(st.lv==='p'&&ph.object.userData.k===st.k){goD();return}goP(ph.object.userData.g,ph.object.userData.k);return}}
   const gh=ray.intersectObjects(hits.filter(h=>h.userData.g!==st.g),false)[0];if(gh)goG(gh.object.userData.g);
 });
@@ -849,6 +878,7 @@ document.addEventListener('click',e=>{
   else if(b.id==='back')back();
   else if(b.id==='deepBtn')goD();
   else if(b.id==='histBtn')goH();
+  else if(b.id==='dvBtn')goV();
   else if(b.dataset.go==='p'&&st.lv==='d')goP(st.g,st.k);
   else if(b.dataset.r){DR=+b.dataset.r;$('dTabs').querySelectorAll('button[data-r]').forEach(x=>x.setAttribute('aria-selected',x===b));drawD()}
   else if(b.dataset.sham){SHAM=!SHAM;b.textContent=SHAM?'CHIZIQ':'SHAM';b.setAttribute('aria-pressed',SHAM);drawD()}
