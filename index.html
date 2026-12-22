@@ -1044,7 +1044,7 @@ const FX={};
  FX.NR=MOB?90:380;FX.ro=new THREE.InstancedMesh(g,new THREE.MeshStandardMaterial({color:0x8a7a6c,roughness:.95,metalness:.05}),FX.NR);FX.ro.frustumCulled=false;FX.ro.visible=false;S.add(FX.ro);FX.rr=Array.from({length:FX.NR},()=>Array.from({length:8},()=>q()))}
  // uchqunlar
  {const N=FX.NS=MOB?260:800,g=new THREE.BufferGeometry();FX.sp=new Float32Array(N*3);FX.sc=new Float32Array(N*3);FX.sv=Array.from({length:N},()=>({l:0,m:1,v:V3(),k:1}));FX.si=0;g.setAttribute('position',new THREE.BufferAttribute(FX.sp,3));g.setAttribute('color',new THREE.BufferAttribute(FX.sc,3));FX.sk=new THREE.Points(g,new THREE.PointsMaterial({size:.13,map:DOT,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));FX.sk.frustumCulled=false;S.add(FX.sk)}
- FX.li=new THREE.PointLight(0xff6a20,0,60,1.6);S.add(FX.li);const yum=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);for(let i=0;i<=16;i++){const t=i/16;g.addColorStop(t,`rgba(255,255,255,${(Math.exp(-t*t*7)*(1-t)).toFixed(4)})`)}x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})();FX.gl=new THREE.Sprite(new THREE.SpriteMaterial({map:yum,color:0xff5a18,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));S.add(FX.gl);FX.q=q;FX.Mx=new THREE.Object3D();
+ FX.li=new THREE.PointLight(0xff6a20,0,60,1.6);S.add(FX.li);const yum=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);for(let i=0;i<=16;i++){const t=i/16;g.addColorStop(t,`rgba(255,255,255,${(Math.exp(-t*t*7)*(1-t)).toFixed(4)})`)}x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})();FX.gl=new THREE.Sprite(new THREE.SpriteMaterial({map:yum,color:0xff5a18,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));S.add(FX.gl);FX.nr=new THREE.Sprite(FX.gl.material.clone());FX.nr.material.color.set(0xffe9c4);FX.nr.visible=false;S.add(FX.nr);FX.q=q;FX.Mx=new THREE.Object3D();
  // oltin/dividend oqimi
  {const N=FX.N=MOB?160:360,g=new THREE.BufferGeometry();FX.pos=new Float32Array(N*3);g.setAttribute('position',new THREE.BufferAttribute(FX.pos,3));FX.P=new THREE.Points(g,new THREE.PointsMaterial({size:.34,map:DOT,color:0xffc94a,transparent:true,opacity:.9,depthWrite:false,blending:THREE.AdditiveBlending}));FX.P.frustumCulled=false;FX.P.visible=false;S.add(FX.P);FX.r=Array.from({length:N},()=>[q(),q(),q(),q()])}
  // girdob: 3 qavatli gaz diski, zarba halqasi, kometa (Gemini bilan kelishilgan rejissura)
@@ -1056,9 +1056,9 @@ const FX={};
  float arm=.5+.5*cos(w*2.+n0*5.5);float dn=smoothstep(.27,.72,n1*.72+arm*.24+n0*.12);dn*=.62+.62*n2;
  float ch=1.-smoothstep(.50,.93,r+(n0-.5)*.55+(n2-.5)*.14);float g=clamp(r+(n1-.5)*.20,0.,1.);
  vec3 c1=vec3(1.,.93,.76),c2=vec3(1.,.47,.10),c3=mix(vec3(.05,.52,.66),tint,.20),c4=mix(vec3(.02,.16,.33),tint*.42,.25);
- vec3 c=mix(c1*1.12,c2*.98,smoothstep(.04,.17,g));c=mix(c,c3*.95,smoothstep(.24,.42,g));c=mix(c,c4,smoothstep(.52,.80,g));
+ vec3 c=mix(c1*.95,c2*.92,smoothstep(.04,.17,g));c=mix(c,c3*.95,smoothstep(.24,.42,g));c=mix(c,c4,smoothstep(.52,.80,g));
  float ip=smoothstep(.60,.80,n2*.45+n1*.62)*smoothstep(.95,.30,r);c+=vec3(1.1,.52,.14)*ip*(.30+.75*hot);
- c*=.16+1.28*dn;float cq=exp(-r*r*46.);c+=c1*cq*.75*hot;
+ c*=.16+1.28*dn;float cq=exp(-r*r*70.);c+=c1*cq*.75*hot;
  float o=al*ch*clamp(dn*(k<.5?.92:.52)+cq*hot,0.,.96)*smoothstep(0.,.03,r+.02);if(o<.004)discard;gl_FragColor=vec4(c,o);}`}));m.position.y=(k-1)*.012;m.rotation.y=k*1.9;m.renderOrder=k;FX.vo.add(m)}
  FX.vo.visible=false;S.add(FX.vo);
  FX.Z={p:{value:0},t:{value:0},al:{value:0}};FX.zr=new THREE.Mesh(pg,new THREE.ShaderMaterial({uniforms:FX.Z,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,vertexShader:vs,fragmentShader:NOI+`uniform float p,t,al;varying vec2 q;
@@ -1090,7 +1090,7 @@ function hitAt(P,c,w){fxC.copy(P).sub(c).normalize();FX.pr.getWorldQuaternion(fx
 function lightDir(v,c){return v.copy(KEY.position).sub(c).normalize()}
 function rockMat(i,x,y,z,s,t){const M=FX.Mx,r=FX.rr[i];M.position.set(x,y,z);M.rotation.set(r[5]*6+t*(1+r[6]*3),r[6]*6+t*(1+r[7]*2),r[7]*6);M.scale.setScalar(Math.max(1e-4,s));M.updateMatrix();FX.ro.setMatrixAt(i,M.matrix)}
 function rockHide(a){for(let i=a;i<FX.NR;i++)rockMat(i,0,-9999,0,0,0);FX.ro.instanceMatrix.needsUpdate=true}
-function fxOff(){TM.sunp=0;TM.yon=0;['pr','du','ro','P','st','vo','zr','ko','em'].forEach(k=>FX[k].visible=false);FX.li.intensity=0;FX.gl.material.opacity=0;FX.U.hit.value.forEach(h=>h.w=0);FX.pp=0;if(TM.cl){TM.cl.forEach(m=>m.parent&&m.parent.remove(m));TM.cl=null}
+function fxOff(){TM.sunp=0;TM.yon=0;['pr','du','ro','P','st','vo','zr','ko','em','nr'].forEach(k=>FX[k].visible=false);FX.li.intensity=0;FX.gl.material.opacity=0;FX.U.hit.value.forEach(h=>h.w=0);FX.pp=0;if(TM.cl){TM.cl.forEach(m=>m.parent&&m.parent.remove(m));TM.cl=null}
  TM.IT.forEach(x=>{if(x.rg)x.rg.material.opacity=x.ro;x.at.forEach(([u,v])=>u.value=v)})}
 function discRot(x){const h=(x.E[0].n*7+x.it.t.charCodeAt(0)*13+x.it.t.length*31)%100/100;return[.22+.2*h,h*6.28,.12-.24*h]}
 function setPr(x,c,z,s){FX.pr.visible=true;FX.pr.position.copy(c);FX.pr.scale.setScalar(z);FX.pr.rotation.set(.2,s*.22,.1);lightDir(FX.U.L.value,c);FX.U.t.value=s;FX.U.seed.value=(x.it.t.charCodeAt(0)*3+x.it.t.charCodeAt(1)*7)%50;FX.U.tint.value.set(hexOf(x))}
@@ -1123,7 +1123,7 @@ function kinoTug(x,p,s,i,dt,P){ // P — butun sahna 0..1; p — zarbadan keying
   // girdob
   const V=FX.V,va=sm(.0,.10,p)*(1-sm(.42,.66,p)),sq=sm(.20,.62,p);FX.vo.visible=va>.003;FX.vo.position.copy(fxA);diskQo(FX.vo,x);FX.vo.scale.setScalar(z*(7.4*(.30+.70*e3(clp(p/.16)))*(1-.42*sq)));V.t.value=s;V.al.value=va;V.siq.value=sq+1.2*(1-e3(clp(p/.2)));V.hot.value=(1-sm(.36,.58,p));V.tint.value.set(hexOf(x));
   const D=FX.D;FX.du.visible=p<.80;FX.du.position.copy(fxA);FX.du.scale.setScalar(z);diskQo(FX.du,x);D.p.value=.10+p*1.12;D.t.value=s;D.heat.value=heat*gr;D.al.value=.75*sm(0,.10,p)*(1-sm(.50,.80,p));D.burst.value=0;D.px.value=H*Math.min(devicePixelRatio,1.75)*.96;lightDir(D.L.value,fxA);D.tint.value.set(hexOf(x));
-  FX.li.position.copy(fxA);FX.li.color.set(0xff7a2a);FX.li.intensity=(heat*gr*2.4+3*ch)*(1-dis);FX.li.distance=z*22;FX.gl.position.copy(fxA);const yg=(.34-.16*sm(.05,.40,p))*(1-sm(.40,.72,p));FX.gl.material.opacity=Math.min(1,yg+ch);FX.gl.scale.setScalar(z*(5.4*Math.max(gr,.5)+17*ch));
+  FX.li.position.copy(fxA);FX.li.color.set(0xff7a2a);FX.li.intensity=(heat*gr*2.4+3*ch)*(1-dis);FX.li.distance=z*22;FX.gl.position.copy(fxA);const yg=(.26-.16*sm(.05,.40,p))*(1-sm(.40,.72,p));FX.gl.material.opacity=Math.min(1,yg+ch);FX.gl.scale.setScalar(z*(5.4*Math.max(gr,.5)+17*ch));
   // sovimagan yoriqlar: ingichkalari avval, chuqurlari oxirida so'nadi
   const eq=sm(.60,.74,p)*(1-sm(.94,1,p));FX.em.visible=eq>.003;if(FX.em.visible){x.it.mesh.getWorldQuaternion(FX.em.quaternion);FX.em.position.copy(fxA);FX.em.scale.setScalar(x.it.mesh.scale.x*1.006);FX.E.t.value=s;FX.E.seed.value=U.seed.value;FX.E.crk.value=1-.72*sm(.66,1,p);FX.E.al.value=eq}
   // toshlar: bir qismi yadroga tushadi, qolgani sayyora atrofida halqa bo'lib aylanadi
@@ -1133,7 +1133,9 @@ function kinoTug(x,p,s,i,dt,P){ // P — butun sahna 0..1; p — zarbadan keying
     const ti=.14+.40*r[0],f=p/ti,R=2.6+4.6*r[1];if(f>=1){rockMat(k,0,-9999,0,0,0);if(P0/ti<1&&p-P0<.1){const a=r[2]*6.283+R+9;fxB.set(Math.cos(a),(r[3]-.5)*.5,Math.sin(a)).normalize().multiplyScalar(gr*.98).applyMatrix4(FX.du.matrixWorld);const kt=.25+.75*r[4];spark(fxB,2+Math.round(5*kt),z*.42*kt);hitAt(fxB,fxA,.5+.7*kt)}continue}
     const g=Math.pow(f,2.4),rd=R+(gr*.98-R)*g,a=r[2]*6.283+R+g*9+(s*.5)*(1-g)/Math.sqrt(R);fxB.set(Math.cos(a)*rd,(r[3]-.5)*rd*.17,Math.sin(a)*rd).applyMatrix4(FX.du.matrixWorld);rockMat(k,fxB.x,fxB.y,fxB.z,z*(.018+.095*Math.pow(r[4],3))*sm(0,.06,p),s)}FX.ro.instanceMatrix.needsUpdate=true;
   if(P0===0&&p<.1)for(let k=0;k<90;k++){fxB.set(FX.q()-.5,(FX.q()-.5)*.3,FX.q()-.5).normalize().applyQuaternion(FX.zr.quaternion);spark(fxA,2,z*1.3,fxB)}
-  FX.pp=p+1e-6;TM.yon=sm(.36,.60,p)}
+  FX.pp=p+1e-6;TM.yon=sm(.36,.60,p);
+  // burchakdan tushgan quyosh nuri
+  const nk=sm(.66,.88,p)*(1-sm(.96,1,p));FX.nr.visible=nk>.003;FX.nr.position.set(-.95,.62,-.9).multiplyScalar(z*7.5).applyQuaternion(C.quaternion).add(fxA.copy(FX.pr.position));FX.nr.scale.setScalar(z*13);FX.nr.material.opacity=.42*nk}
 function kinoQosh(L,p,s,i,dt){ // Quyosh tomondan meteorlar keladi, sayyora o'sadi
   const bitta=L.length===1,n=bitta?Math.min(26,FX.NR):Math.min(FX.NR,L.length*(MOB?8:16)),P0=FX.pp||0;FX.ro.visible=p<.86;SUN.grp.getWorldPosition(fxC);const sun=fxC.clone();sunPulse(p<.2?Math.sin(Math.PI*p/.2)*.7:0);L.forEach(x=>{const g=sm(.22,.84,p);x.ph=g;x.pop=1});
   if(bitta){const x=L[0];x.it.mesh.getWorldPosition(fxA);setPr(x,fxA,x.it.mesh.scale.x*1.018,s);FX.U.only.value=1;FX.U.crk.value=0;FX.U.lump.value=0;FX.U.heat.value=0;FX.U.cool.value=.6;FX.U.dis.value=0;FX.U.hit.value.forEach(h=>h.w*=Math.exp(-dt*.95))}
@@ -1268,7 +1270,7 @@ function frame(now){
     const w=Math.sin(Math.PI*p);kick=w*22;$('warp').style.opacity=(w*.95).toFixed(3);
     if(p>=1){const d=fl.done;fl=null;$('warp').style.opacity=0;d&&d()}
   }else if((st.lv==='u'||st.lv==='t'&&!TM.kino)&&!down&&!RM){cam.th+=dt*.02}
-  tmFrame(now,dt);applyCam(kick);{const kp=(st.lv==='p'||st.lv==='d'||st.lv==='t'&&TM.kino)?.9+.75*TM.yn:.45;KEY.intensity+=(kp-KEY.intensity)*Math.min(1,dt*2);TM.yn=(TM.yn||0)+((TM.play&&TM.yon||0)-(TM.yn||0))*Math.min(1,dt*1.6);AMB.intensity=.7-.42*TM.yn;G.forEach(g=>g.L.intensity=g.L0*(1-.94*TM.yn));const off=KOFF.set(-1,.8-.38*TM.yn,.4-.60*TM.yn).applyQuaternion(C.quaternion).multiplyScalar(cam.r);KEY.position.copy(C.position).add(off);KEY.target.position.copy(cam.t);ATL.value.copy(KEY.position).sub(cam.t).normalize()}
+  tmFrame(now,dt);applyCam(kick);{const kp=(st.lv==='p'||st.lv==='d'||st.lv==='t'&&TM.kino)?.9+.10*TM.yn:.45;KEY.intensity+=(kp-KEY.intensity)*Math.min(1,dt*2);TM.yn=(TM.yn||0)+((TM.play&&TM.yon||0)-(TM.yn||0))*Math.min(1,dt*1.6);AMB.intensity=.7-.42*TM.yn;G.forEach(g=>g.L.intensity=g.L0*(1-.94*TM.yn));const off=KOFF.set(-1,.8-.30*TM.yn,.4-.62*TM.yn).applyQuaternion(C.quaternion).multiplyScalar(cam.r);KEY.position.copy(C.position).add(off);KEY.target.position.copy(cam.t);ATL.value.copy(KEY.position).sub(cam.t).normalize()}
   sunFrame(now,dt);
   if(G[1]&&G[1].bigPlanet&&!RM){G[1].bigPlanet.rotation.y+=dt*.12;G[1].bigRing.rotation.z+=dt*.03}
   if(COMP){try{COMP.render()}catch(e){COMP=null;R.render(S,C)}}else R.render(S,C);
