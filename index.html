@@ -1174,7 +1174,7 @@ function vTayyor(){const v=$('tmV');if(!v.dataset.f){v.dataset.f='yer';v.preload
 function vOch(x){const v=$('tmV'),n=KV[x.it.t];if(!n||v.dataset.f!==n||v.readyState<3||v.error)return false;v.currentTime=0;return true}
 function vYop(){const v=$('tmV');if(!v.paused)v.pause();v.style.opacity=0;v.style.visibility='hidden';$('tmF').style.opacity=0;TM.yop=0;TM.vt=-1}
 // t — sahna boshidan soniya: video 0..9.6, keyin jonli sayyora
-function vKadr(t){const v=$('tmV'),o=sm(0,.30,t)*(1-sm(VT0+.12,VT1,t));if(t>VT1+.05){if(!v.paused)v.pause();v.style.visibility='hidden'}else{v.style.visibility='visible';v.style.opacity=o.toFixed(3);if(!window.HALT){v.playbackRate=TM.sp;v.volume=1-sm(VT0-.15,VT1,t);if(TM.play&&v.paused)v.play().catch(()=>{});if(Math.abs(v.currentTime-t)>.28)v.currentTime=t}}
+function vKadr(t){const v=$('tmV'),o=1-sm(VT0+.12,VT1,t);v.style.filter=t<.6?`brightness(${sm(.05,.55,t).toFixed(3)})`:'';if(t>VT1+.05){if(!v.paused)v.pause();v.style.visibility='hidden'}else{v.style.visibility='visible';v.style.opacity=o.toFixed(3);if(!window.HALT){v.playbackRate=TM.sp;v.volume=1-sm(VT0-.15,VT1,t);if(TM.play&&v.paused)v.play().catch(()=>{});if(Math.abs(v.currentTime-t)>.28)v.currentTime=t}}
   const q=(t-VT0-.18);$('tmF').style.opacity=(q<0?Math.exp(-Math.pow(q/.10,2)):Math.exp(-q*3.4)).toFixed(3);TM.yop=o>.995&&t<8.3?1:0;TM.vt=t}
 function vP(t){return t<5.3?.215+.445*t/5.3:t<VT0?.66+.18*(t-5.3)/(VT0-5.3):.84+.16*clp((t-VT0)/(TUGD-VT0))}
 function tmKadr(){
