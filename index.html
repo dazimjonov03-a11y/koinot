@@ -408,6 +408,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script src="jarvis.js"></script>
 <script>
 const VER='2.1.6';
 try{fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER&&sessionStorage.getItem('kv')!==m[1]){sessionStorage.setItem('kv',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}catch(e){}
@@ -1415,6 +1416,7 @@ let CO=-1;
 
 resize();crumbs();fly(V(),0);
 requestAnimationFrame(t=>{prev=t;frame(t)});
+try{window.jarvisUla&&jarvisUla({G,D,USD,totSom,fmt,usd,num,goU,goG,goP,goT,goV,goH,holat:()=>st.lv,joyi:()=>st.lv==='p'||st.lv==='d'?st.g+','+st.k:''})}catch(e){console.error('Jarvis',e)}
 setTimeout(yuzlar,RM?0:1100);
 setTimeout(()=>{$('boot').classList.add('off');scramble($('uTot'),fmt(totSom),1400)},RM?0:900);
 }
