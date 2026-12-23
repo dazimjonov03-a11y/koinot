@@ -223,7 +223,7 @@ function ulash(A){const d=document,$=i=>d.getElementById(i),M=Miya(A),SR=root.Sp
     const c=bekor=new AbortController();let kech=false;const tm=setTimeout(()=>{if(!n){kech=true;c.abort()}},9000);
     try{await ovozOl(kalit,ism,t,c.signal,f=>{B.push(f);chal(f)});clearTimeout(tm);if(id!==seans)return;SAQ.set(k,B);OMB.qoy(k,B,KIM[ism].salom.includes(t)||KIM[ism].tanish===t);if(SAQ.size>25)SAQ.delete(SAQ.keys().next().value);oxiri()}
     catch(e){clearTimeout(tm);if(id!==seans)return;if(n){oxiri();return}const x=kech?new GXato('vaqt',''):e;$('jvM').textContent=(x.kod===429&&kunlik(TTS)?`Bugungi jonli ovoz limiti tugadi, ${soat()} dan keyin qaytadi.`:XGAP(x))+(V?' Hozircha zaxira ovozda gapiraman.':'');ovozlar();aytB(t,keyin)}}
-  function aytB(t,keyin){const id=++seans;if(!t||!SS||!V){gapda=false;holat('TAYYOR');keyin&&V&&keyin();return}SS.cancel();gapda=true;holat('GAPIRYAPMAN');
+  function aytB(t,keyin){const id=++seans;if(!t||!SS||!V){gapda=false;holat('TAYYOR');if(t&&(!SS||!V)){const g=kalit?(kunlik(TTS)?`Jonli ovoz limiti tugagan, ${soat()} dan keyin qaytadi.`:'Jonli ovoz hozir javob bermadi.')+" Bu brauzerda zaxira ovoz yo'q, Edge'da oching.":"Bu brauzerda o'zbekcha ovoz yo'q. Edge'da oching yoki ⋯ ichida Gemini kalitini ulang.";$('jvM').textContent=g}keyin&&V&&keyin();return}SS.cancel();gapda=true;holat('GAPIRYAPMAN');
     const L=t.match(/[^.?!]+[.?!]*/g)||[t];let qoldi=L.length;const tam=()=>{if(id!==seans)return;gapda=false;holat('TAYYOR');keyin&&keyin()};
     L.forEach(p=>{const u=new SpeechSynthesisUtterance(turk?turkcha(p.trim()):p.trim());u.voice=V;u.lang=V.lang;u.rate=turk?.95:1.05;u.onend=u.onerror=()=>{if(--qoldi===0)tam()};SS.speak(u)});
     setTimeout(()=>{if(id===seans&&gapda&&!SS.speaking&&!SS.pending)tam()},9000)}
