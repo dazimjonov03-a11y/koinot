@@ -1,0 +1,32 @@
+{
+ "id": "/koinot/",
+ "name": "ADF Koinot",
+ "short_name": "ADF Koinot",
+ "description": "Portfel koinoti",
+ "lang": "uz",
+ "start_url": "/koinot/",
+ "scope": "/koinot/",
+ "display": "standalone",
+ "background_color": "#02040a",
+ "theme_color": "#02040a",
+ "icons": [
+  {
+   "src": "belgi/192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "belgi/512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "belgi/512m.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

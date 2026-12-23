@@ -89,6 +89,7 @@ function Miya(A){ // A:{G,D,USD,totSom,fmt,usd,num}
   function ichki(matn){const s=sodda(matn),W=s.split(' ').filter(Boolean);if(!W.length)return J('Eshitmadim, qaytaring.',[]);
     if(kutish){const q=kutish;kutish=null;if(/^(ha|xa|shunday|togri|albatta|xop)\b/.test(s))return ichki(q);if(/^(yoq|yoʻq|emas)\b/.test(s)&&W.length<3)return J("Mayli, savolni qaytaring.",[],{tingla:true})}
     if(/^(jim|toxta|yetar|boldi|bas|yopil)/.test(s)&&W.length<4)return J('',[],{jim:true});
+    if(/gapirmay|nega jim|ovozing|ovozingiz|ovoz chiqma|eshitilmayap/.test(s))return J('',[],{ovozHaqida:true});
     if(/rahmat|raxmat|barakalla/.test(s))return J('Arzimaydi. Kerak bo\'lsam, chaqiring.',[],{tamom:true});
     const kor=/korsat|olib bor|ochib ber|\boch\b|\buch\b(?! ?(ta|kun|hafta|oy|yil|ming|yuz))|uchir|otkaz/.test(s);
     if(/vaqt mashina|filmni|kinoni/.test(s))return J('Vaqt mashinasini ishga tushiryapman.',[],{och:'t',tamom:true});
@@ -118,7 +119,7 @@ function Miya(A){ // A:{G,D,USD,totSom,fmt,usd,num}
     if((zar||foy)&&!eng||pf&&/qancha foyda/.test(s)){const I=H.filter(x=>x.it.p!=null),f=I.reduce((a,x)=>a+x.som-x.som/(1+x.it.p/100),0),b=I.reduce((a,x)=>a+x.som,0),p=f/(b-f)*100;return J(`Umuman olganda portfelingiz ${foiz(p)} ${p>=0?'foydada':'zararda'}. Summasi ekranda.`,[['Foyda',`${sg(f)}${fmt(Math.abs(f))} so'm (${P(p)})`],['Jami',fmt(totSom)+" so'm"]])}
     if(FIKR.test(s))return maslahat();
     if(/nima qila olasan|yordam|qanday savol|nima bilasan/.test(s))return J('Narx, foyda, bugungi o\'zgarish, xarid zonasi va dividendlarni so\'rashingiz mumkin. Biror aksiyani ko\'rsat desangiz, o\'sha sayyoraga olib boraman.',[]);
-    if(pf||/\bjami|umumiy|hammasi|hisobot|qanday ahvol|ahvol|nima gap|yangilik|qancha pul/.test(s)||/bugun/.test(s)&&W.length<5)return hisobot();
+    if(pf||/\bjami|umumiy|hammasi|hisobot|qanday ahvol|ahvol|nima gap( |$|lar)|yangilik|qancha pul/.test(s)||/bugun/.test(s)&&W.length<5)return hisobot();
     if(/salom|assalom|chaqir|qalaysan|yaxshimisan/.test(s))return J('Assalomu alaykum. Eshitaman.',[],{tingla:true,salom:true});
     return J('Tushunmadim, boshqacha qilib so\'rang. Masalan: bugun qaysi aksiya o\'sdi?',[],{tingla:true,erkin:true})}
   // Gemini uchun qisqa holat: summa, dona va xaridlar kirmaydi
@@ -169,11 +170,13 @@ function ulash(A){const d=document,$=i=>d.getElementById(i),M=Miya(A),SR=root.Sp
   let r=null,V=null,gapda=false,ketma=0,seans=0;const xot=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
   let kalit=xot('jvGemini')||'',ism=(o=>KIM[o]?o:/Sulafat|Madina/.test(o)?'Nova':'Mirrix')(xot('jvOvoz')||''),tarix=[],bekor=null,ac=null,gDam=0;const SAQ=new Map();let suhbat=xot('jvSuhbat')!=='0';
   const holat=(t)=>{$('jvH').textContent=ism.toUpperCase()+' · '+t;const L=t==='TINGLAYAPMAN';$('jvB').classList.toggle('t',L);$('jvB').querySelector('span').textContent=L?'TINGLAYAPMAN':ism.toUpperCase();$('jvB').title=ism+'ga savol bering'};
-  function ovozlar(){if(!SS)return;const U=SS.getVoices().filter(v=>/^uz/i.test(v.lang));V=U.find(v=>v.name.includes(KIM[ism].zaxira))||U[0]||null;panel(U)}
+  function ovozlar(){if(!SS)return;const U=SS.getVoices().filter(v=>/^uz/i.test(v.lang));V=U.find(v=>v.name.includes(KIM[ism].zaxira))||U[0]||SS.getVoices().find(v=>/^tr/i.test(v.lang))||null;turk=!!V&&!U.length;panel(U)}
   function panel(U){const o=$('jvO');o.textContent='';const tug=(t,b,f)=>{const x=d.createElement('button');x.type='button';x.textContent=t;x.setAttribute('aria-pressed',b);x.onclick=f;o.append(x)};
     o.append('Yordamchi:');for(const k in KIM)tug(k,ism===k,()=>{toxta();almash(k);actx();gapir(KIM[k].tanish)});
-    if(!U.length&&!kalit)o.append("Bu brauzerda o'zbekcha ovoz yo'q, javob yozuvda chiqadi. Edge'da gapiradi.");
+    if(!U.length&&!kalit)o.append(turk?"Bu qurilmada o'zbekcha ovoz yo'q, hozircha turkcha ovoz o'qiyapti. Tabiiy ovoz uchun pastga Gemini kalitini ulang.":"Bu qurilmada o'zbekcha ovoz yo'q, javob yozuvda chiqadi. Ovoz uchun pastga Gemini kalitini ulang.");
     if(SR)tug('Suhbat davom etsin',suhbat,()=>{suhbat=!suhbat;xot('jvSuhbat',suhbat?'1':'0');panel(U)})}
+  // o'zbekcha ovozi yo'q telefonlarda turkcha ovoz o'qiydi: harflar turkcha yozuvga moslanadi
+  let turk;const turkcha=t=>t.replace(/[‘’ʻʼ`´]/g,"'").replace(/o'/g,'o').replace(/O'/g,'O').replace(/g'/g,'ğ').replace(/G'/g,'Ğ').replace(/sh/g,'ş').replace(/Sh/g,'Ş').replace(/ch/g,'ç').replace(/Ch/g,'Ç').replace(/x/g,'h').replace(/X/g,'H').replace(/q/g,'k').replace(/Q/g,'K').replace(/j/g,'c').replace(/J/g,'C').replace(/w/g,'v').replace(/'/g,'');
   function almash(k){ism=k;xot('jvOvoz',k);ovozlar();holat('TAYYOR')}
   function gapir(t){$('jvS').textContent='';$('jvE').textContent='';$('jvJ').textContent=t;ayt(t)}
   function kalitOyna(x){const f=$('jvK');f.textContent='';const l=d.createElement('label'),q=d.createElement('div'),b=d.createElement('button'),p=d.createElement('p');p.setAttribute('role','status');
@@ -196,23 +199,24 @@ function ulash(A){const d=document,$=i=>d.getElementById(i),M=Miya(A),SR=root.Sp
     catch(e){clearTimeout(tm);if(id!==seans)return;if(n){oxiri();return}const x=kech?new GXato('vaqt',''):e;if(x.kod===429)gDam=Date.now()+60000;$('jvM').textContent=XGAP(x)+(V?' Hozircha zaxira ovozda gapiraman.':'');aytB(t,keyin)}}
   function aytB(t,keyin){const id=++seans;if(!t||!SS||!V){gapda=false;holat('TAYYOR');keyin&&V&&keyin();return}SS.cancel();gapda=true;holat('GAPIRYAPMAN');
     const L=t.match(/[^.?!]+[.?!]*/g)||[t];let qoldi=L.length;const tam=()=>{if(id!==seans)return;gapda=false;holat('TAYYOR');keyin&&keyin()};
-    L.forEach(p=>{const u=new SpeechSynthesisUtterance(p.trim());u.voice=V;u.lang=V.lang;u.rate=1.05;u.onend=u.onerror=()=>{if(--qoldi===0)tam()};SS.speak(u)});
+    L.forEach(p=>{const u=new SpeechSynthesisUtterance(turk?turkcha(p.trim()):p.trim());u.voice=V;u.lang=V.lang;u.rate=turk?.95:1.05;u.onend=u.onerror=()=>{if(--qoldi===0)tam()};SS.speak(u)});
     setTimeout(()=>{if(id===seans&&gapda&&!SS.speaking&&!SS.pending)tam()},9000)}
   const XT={'not-allowed':'Mikrofonga ruxsat berilmagan. Manzil qatoridagi belgidan ruxsat bering.','service-not-allowed':"Bu brauzerda gapni tanish o'chirilgan. Yozib so'rang.",network:"Gapni tanish xizmatiga ulanib bo'lmadi. Yozib so'rang.",'audio-capture':'Mikrofon topilmadi.','language-not-supported':"Bu brauzer o'zbekchani tanimaydi. Edge'da oching."};
   function tingla(davom){if(!SR){$('jvM').textContent="Bu brauzer gapni taniy olmaydi. Yozib so'rang yoki Edge'da oching.";$('jvI').focus();return}toxta();const id=seans,q=new SR();r=q;q.lang='uz-UZ';q.interimResults=true;let m='',x='';if(!davom){$('jvM').textContent='';$('jvJ').textContent='';$('jvE').textContent='';ketma=0}$('jvS').textContent='Gapiring…';holat('TINGLAYAPMAN');
-    q.onresult=e=>{m=[...e.results].map(z=>z[0].transcript).join(' ').trim();$('jvS').textContent='«'+m+'»'};q.onerror=e=>{x=e.error};
+    q.onresult=e=>{m=[...e.results].map(z=>z[0].transcript.trim()).reduce((a,t)=>t.toLowerCase().startsWith(a.toLowerCase())?t:a+' '+t,'').trim();$('jvS').textContent='«'+m+'»'};q.onerror=e=>{x=e.error};
     q.onend=()=>{if(id!==seans)return;r=null;holat('TAYYOR');if(m){ketma=0;savol(m);return}$('jvS').textContent=davom?'':"Eshitilmadi. Tugmani bosib, qaytadan gapiring.";if(XT[x])$('jvM').textContent=XT[x]};
     try{q.start()}catch(e){r=null;holat('TAYYOR');$('jvM').textContent=e.message}}
   function och(o){if(!o)return;if(o==='u')A.goU();else if(o==='t')setTimeout(A.goT,1600);else if(o==='v'||o==='h'){if(A.holat()!=='u')A.goU();setTimeout(o==='v'?A.goV:A.goH,60)}else if(typeof o==='string')A.goG(+o[1]);else A.goP(o.gi,o.k)}
   async function savol(t){const asl=t,ch=chaqir(t);if(ch.kim){if(ch.kim!==ism)almash(ch.kim);t=ch.matn}$('jvM').textContent='';$('jvP').classList.remove('hide');$('jvS').textContent='«'+asl+'»';let j;try{j=M.javob(t)}catch(e){console.error(e);j={gap:"Hisoblashda xato chiqdi, boshqacha so'rab ko'ring.",ekran:[]}}
     if(j.jim){toxta();holat('TAYYOR');$('jvP').classList.add('hide');return}
     if(j.salom){const S=KIM[ism].salom;j.gap=S[Math.random()*S.length|0];j.yoz=''}
+    if(j.ovozHaqida){j.tamom=true;if(kalit){j.gap='Eshityapman. Ovozim chiqmayotgan bo\'lsa, qurilmaning ovozini balandlating.'}else{j.kalitOch=true;j.gap=V&&!turk?'Eshityapman. Ovozim chiqmayotgan bo\'lsa, qurilmaning ovozini balandlating.':"Bu qurilmada o'zbekcha ovoz yo'q. Tabiiy ovozda gapirishim uchun pastdagi katakka Gemini kalitini ulang."}}
     if(j.erkin&&kalit){const id=++seans,c=bekor=new AbortController(),tm=setTimeout(()=>c.abort(),45000);ix(true);$('jvJ').textContent='';$('jvE').textContent='';holat("O'YLAYAPMAN");
       try{let x=await suhbatlash(kalit,ism,M.kontekst(),tarix.slice(-4),t,c.signal);clearTimeout(tm);if(id!==seans)return;const q=x.match(/^\s*SAVOL:\s*(.+)/i);let k=null;if(q){k=M.javob(q[1]);if(k.jim||k.erkin&&!k.och)k=null}j=k||{gap:q?'Buni aniqlay olmadim, boshqacha so\'rang.':x.slice(0,900),ekran:[]}}
       catch(e){clearTimeout(tm);if(id!==seans)return;const g=XGAP(e);$('jvM').textContent=g+(e.message&&e.kod&&e.kod!==429?' '+String(e.message).slice(0,160):'');j={...j,tingla:false,tamom:true,gap:/Gemini kaliti kerak|^Tushunmadim/.test(j.gap)?g+' Aniq raqamlarni so\'rasangiz, javob beraman.':j.gap,yoz:/Gemini kaliti kerak|^Tushunmadim/.test(j.gap)?'':j.yoz}}}
     else if(j.erkin&&/Gemini kaliti kerak/.test(j.gap)){j.tamom=true;j.kalitOch=true}
     if(j.gap&&!j.jim){tarix.push([t,j.yoz||j.gap]);if(tarix.length>8)tarix.shift()}
-    ix(!j.kalitOch);$('jvJ').textContent=j.yoz||j.gap;$('jvE').textContent='';const yon=j.och&&typeof j.och==='object'&&innerWidth>900&&j.ekran.length&&j.ekran.length<=4&&j.ekran.every(([a])=>/^(Narx|Bugun|Foyda|Qiymati)$/.test(a)||a===j.och.it.t)&&j.ekran.some(([a])=>a==='Narx'||a===j.och.it.t);if(!yon)j.ekran.forEach(([a,b])=>{const l=d.createElement('li'),x=d.createElement('span'),y=d.createElement('b');x.textContent=a;y.textContent=b;l.append(x,y);$('jvE').append(l)});
+    ix(!j.kalitOch);if(j.kalitOch)setTimeout(()=>$('jvK').scrollIntoView({block:'nearest'}),60);$('jvJ').textContent=j.yoz||j.gap;$('jvE').textContent='';const yon=j.och&&typeof j.och==='object'&&innerWidth>900&&j.ekran.length&&j.ekran.length<=4&&j.ekran.every(([a])=>/^(Narx|Bugun|Foyda|Qiymati)$/.test(a)||a===j.och.it.t)&&j.ekran.some(([a])=>a==='Narx'||a===j.och.it.t);if(!yon)j.ekran.forEach(([a,b])=>{const l=d.createElement('li'),x=d.createElement('span'),y=d.createElement('b');x.textContent=a;y.textContent=b;l.append(x,y);$('jvE').append(l)});
     if(j.och&&(typeof j.och!=='object'||A.joyi()!==j.och.gi+','+j.och.k))och(j.och);if(j.och==='t')$('jvP').classList.add('hide');
     ayt(j.gap,()=>{if(ovozli&&!j.tamom&&(suhbat||j.tingla)&&ketma++<1)tingla(true)})}
   let ovozli=false;const ix=q=>{$('jvP').classList.toggle('q',q);$('jvZ').setAttribute('aria-expanded',!q)};$('jvZ').onclick=()=>ix(!$('jvP').classList.contains('q'));
