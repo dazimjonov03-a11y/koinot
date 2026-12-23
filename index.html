@@ -95,8 +95,9 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 </style>
 
 <section id="uHud" class="hud">
-<div class="tabh">JAMI QIYMAT</div>
+<div class="tabh">JAMI QIYMAT</div><button id="uTg" type="button" aria-controls="uHud"></button>
 <div class="utop"><div><div class="tot"><span data-scr id="uTot"></span> <em>so'm</em></div></div><div id="uDonut" class="donut"></div></div>
+<div id="uMini"></div>
 <div class="code" id="uUp" style="margin:4px 0 12px"></div>
 <div id="uBugun"></div>
 <div id="uRows"></div>
@@ -121,6 +122,9 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 @media (max-width:700px){.bg .mv{display:none}}
 .note{margin:10px 0 0;font-size:14px;color:var(--mut)}
 @media (max-width:700px){#uHud{left:12px;right:12px;bottom:12px;width:auto;padding:14px 16px}.tot{font-size:26px}}
+#uTg,#uMini{display:none}
+@media (max-width:700px){#uTg{display:block;position:absolute;top:0;right:0;z-index:1;min-height:48px;padding:0 16px;background:none;border:0;color:var(--c);font:600 16px Rajdhani,sans-serif}
+#uHud.yig :is(#uUp,#uBugun,#uRows,#uMix,.note,#uDonut){display:none}#uHud.yig #uMini{display:block;margin:2px 0 12px;font-size:18px;font-weight:600}#uHud.yig .btn2{margin-top:0}}
 </style>
 
 <section id="gHud" class="hud hide">
@@ -500,6 +504,9 @@ function decode(el,fin,dur=800){
 }
 
 /* ---------- universe HUD ---------- */
+// telefonda panel yig'ilgan holda ochiladi, koinot ko'rinib turadi
+{let y=true;try{y=localStorage.getItem('uYig')!=='0'}catch(e){}const T=q=>{$('uHud').classList.toggle('yig',q);$('uTg').textContent=q?"To'liq ▲":"Yig'ish ▼";$('uTg').setAttribute('aria-expanded',!q)};T(y);
+ $('uTg').onclick=()=>{y=!y;T(y);$('uHud').scrollTop=0;try{localStorage.setItem('uYig',y?'1':'0')}catch(e){}if(st.lv==='u')fly(V(),700)}}
 { // BUGUN: jami o'zgarish, eng o'sgan/tushgan, zonaga eng yaqin
   const A=G.flatMap((g,gi)=>g.items.map((it,k)=>({it,j:gi+','+k,s:g.cur==='$'?it.v*USD:it.v}))),K=A.filter(a=>a.it.kun!=null),sg=v=>v>=0?'+':'−',cl=v=>v>=0?'#45f0a8':'#ff7a5c';
   if(K.length){
@@ -507,6 +514,7 @@ function decode(el,fin,dur=800){
     const qz=[];A.forEach(a=>(a.it.zona||[]).forEach(z=>{const f=z.yuqori?z.narx/a.it.pr-1:a.it.pr/z.narx-1;qz.push({a,z,f})}));
     const Z=[];qz.sort((a,b)=>Math.abs(a.f)-Math.abs(b.f)).forEach(q=>{if(Z.length<2&&!Z.some(x=>x.a===q.a))Z.push(q)});
     const bugun=(G[0].sana||'').split('-').reverse().join('.')===D.vaqt.slice(0,10),P=(a,n)=>`<button type="button" class="mv" data-j="${a.j}"><span>${n}</span><b>${esc(a.it.t)} <i style="font-style:normal;color:${cl(a.it.kun)}">${sg(a.it.kun)}${Math.abs(a.it.kun).toFixed(1)}%</i></b></button>`;
+    $('uMini').textContent=`${bugun?'Bugun':'Oxirgi savdo kuni'} ${sg(ch)}${fmt(Math.abs(ch))} so'm (${sg(pc)}${Math.abs(pc).toFixed(2)}%)`;$('uMini').style.color=cl(ch);
     $('uBugun').innerHTML=`<div class="bg"><h4>${bugun?'BUGUN':"OXIRGI SAVDO KUNI"}</h4><div class="js" style="color:${cl(ch)}">${sg(ch)}${fmt(Math.abs(ch))} so'm (${sg(pc)}${Math.abs(pc).toFixed(2)}%)</div>`+P(b1,"Eng ko'p o'sgan")+P(b2,"Eng ko'p tushgan")+Z.map(q=>`<button type="button" data-j="${q.a.j}"><span>${esc(q.a.it.t)} · ${q.z.yuqori?num(q.z.narx)+' ga qaytish':'zona '+num(q.z.narx)}</span><b style="color:${q.f<=0?'#45f0a8':'#ffc94a'}">${q.f<=0?(q.z.yuqori?"O'TDI":'ZONADA'):(q.f*100).toFixed(1)+'% qoldi'}</b></button>`).join('')+`</div>`}
 }
 $('uRows').innerHTML=G.map((g,i)=>`<button class="urow" data-g="${i}" style="color:${g.css}"><span class="n"><i></i>${esc(g.name)}</span><b>${Math.round(g.share*100)}%</b><s>${fmt(g.cur==='$'?g.tot*USD:g.tot)} so'm</s><span class="segw"><span class="seg" style="display:block;width:${(g.share*100).toFixed(1)}%"></span></span></button>`).join('');
@@ -735,7 +743,8 @@ function fly(to,dur,done){
 
 /* ---------- state ---------- */
 const st={lv:'u',g:-1,k:-1};
-function V(){return{t:new THREE.Vector3(),r:MOB?380:innerWidth/innerHeight>1.5?196:235,th:.35,ph:1.1,ox:MOB||innerWidth<1000?0:-.1,oy:MOB?.2:.055}}
+function V(){return{t:new THREE.Vector3(),r:MOB?(yig()?410:380):innerWidth/innerHeight>1.5?196:235,th:.35,ph:1.1,ox:MOB||innerWidth<1000?0:-.1,oy:MOB?(yig()?.06:.2):.055}}
+function yig(){return innerWidth<=700&&$('uHud').classList.contains('yig')}
 function wp(it){const v=new THREE.Vector3();it.mesh.getWorldPosition(v);return v}
 function crumbs(){
   const c=[`<button data-go="u">Koinot</button>`];
