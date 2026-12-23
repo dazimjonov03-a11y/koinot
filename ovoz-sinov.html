@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Jarvis ovoz sinovi</title>
+<style>
+:root{--c:#3ad8ff;--t:#eaf7ff;--m:#9db8cc;--ok:#45f0a8;--yo:#ff8a6a}
+*{box-sizing:border-box}body{margin:0;background:#040a16;color:var(--t);font:17px/1.5 system-ui,"Segoe UI",sans-serif}
+main{max-width:720px;margin:0 auto;padding:28px 18px 60px}h1{font-size:26px;margin:0 0 4px}h2{font-size:19px;margin:0 0 6px;color:var(--c)}p{margin:0 0 12px}.m{color:var(--m)}
+section{border:1px solid rgba(58,216,255,.35);background:#081427;padding:18px;margin-top:18px}
+button{min-height:46px;padding:0 18px;margin:0 8px 8px 0;background:#0d2340;border:1px solid var(--c);color:var(--t);font:600 16px system-ui,sans-serif;cursor:pointer}button:hover{background:#14345c}button:focus-visible,textarea:focus-visible{outline:3px solid #fff;outline-offset:2px}button:disabled{opacity:.45;cursor:not-allowed}
+button.on{background:#b3331b;border-color:#ff8a6a}textarea{width:100%;min-height:96px;padding:10px;background:#040a16;color:var(--t);border:1px solid rgba(58,216,255,.4);font:inherit;margin-bottom:10px}
+li{margin-bottom:14px}.n{display:block;min-height:26px}.ok{color:var(--ok)}.yo{color:var(--yo)}ol{padding-left:22px;margin:0}
+</style></head><body><main>
+<h1>Jarvis ovoz sinovi</h1><p class="m">Ikki narsani tekshiramiz: o'zbekcha ovoz yoqadimi va gapingizni to'g'ri taniydimi.</p>
+<section><h2>1. Ovozni eshiting</h2><p id="ovH" role="status">Ovozlar qidirilyapti…</p>
+<textarea id="mt" aria-label="Aytiladigan matn">Assalomu alaykum. Men Jarvisman. Bugun portfelingiz bir yarim foiz o'sdi. Eng ko'p o'sgani Hamkorbank, olti butun o'ndan olti foiz. O'zbektelekom esa biroz tushdi.</textarea>
+<div id="ovB"></div><button id="jim" type="button">Jim</button></section>
+<section><h2>2. Gapiring</h2><p id="qH" role="status"></p><p class="m">Har qatorda "Gapirish"ni bosib, yozilgan gapni oddiy ohangda o'qing.</p><ol id="gp"></ol>
+<p><b>Erkin gap:</b> xohlagan savolingizni bering.</p><button id="erk" type="button">Gapirish</button><span class="n" id="erkN"></span></section>
+<section><h2>3. Natijani yuboring</h2><p>Hammasini sinab bo'lgach, bosing va Claude'ga joylang.</p><button id="nus" type="button">Natijani nusxalash</button><span class="n" id="nusN" role="status"></span></section>
+<p class="m" style="margin-top:18px">Gapni tanish uchun ovozingiz brauzer egasining (Google yoki Microsoft) serveriga boradi. Bu sinovda summalar yoki parol aytmang.</p>
+</main><script>
+const $=i=>document.getElementById(i),ua=navigator.userAgent,BR=/Edg\//.test(ua)?'Edge':/OPR\//.test(ua)?'Opera':/YaBrowser/.test(ua)?'Yandex':/Chrome\//.test(ua)?'Chrome':/Firefox/.test(ua)?'Firefox':/Safari/.test(ua)?'Safari':'boshqa';
+const J={brauzer:BR,ovozlar:[],gaplar:{}};let V=[];
+function gapir(v){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance($('mt').value);u.voice=v;u.lang=v.lang;u.onerror=e=>{if(!/cancel|interrupt/.test(e.error)){$('ovH').textContent='Ovoz chiqmadi: '+e.error;J.xato=e.error}};u.onstart=()=>{J.eshitildi=v.name};speechSynthesis.speak(u)}
+function ovoz(){if(!window.speechSynthesis){$('ovH').textContent='Bu brauzer gapira olmaydi. Edge\'da oching.';return}
+  V=speechSynthesis.getVoices().filter(v=>/^uz/i.test(v.lang));J.ovozlar=V.map(v=>v.name);J.jamiOvoz=speechSynthesis.getVoices().length;$('ovB').textContent='';
+  if(!V.length){$('ovH').textContent=BR==='Edge'?'Edge\'da o\'zbekcha ovoz topilmadi. Shu natijani yuboring, boshqa yo\'l bilan qilamiz.':`${BR} brauzerida o'zbekcha ovoz yo'q. Shu sahifani Microsoft Edge'da oching.`;return}
+  $('ovH').textContent=`${V.length} ta o'zbekcha ovoz topildi. Ikkalasini ham bosib eshiting.`;
+  V.forEach(v=>{const b=document.createElement('button');b.type='button';b.textContent='▶ '+(/sardor/i.test(v.name)?'Sardor (erkak)':/madina/i.test(v.name)?'Madina (ayol)':v.name);b.onclick=()=>gapir(v);$('ovB').append(b)})}
+if(window.speechSynthesis){speechSynthesis.onvoiceschanged=ovoz}setTimeout(ovoz,1500);$('jim').onclick=()=>window.speechSynthesis&&speechSynthesis.cancel();
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition,G=["Bugun qaysi aksiya ko'proq o'sdi","Hamkorbankdan qancha foyda qildim","Oltinim necha foiz o'zgardi","O'zbektelekom hozir necha so'm","Portfelimda eng katta zarar qaysi birida"];
+const XT={'not-allowed':'Mikrofonga ruxsat berilmadi. Manzil qatoridagi belgidan ruxsat bering.','no-speech':'Ovoz eshitilmadi, qayta urinib ko\'ring.','network':'Tanish xizmatiga ulanib bo\'lmadi.','language-not-supported':'Bu brauzer o\'zbekchani tanimaydi.','audio-capture':'Mikrofon topilmadi.','service-not-allowed':'Bu brauzerda gapni tanish o\'chirilgan.'};
+$('qH').textContent=SR?'Birinchi bosganda brauzer mikrofonga ruxsat so\'raydi, "Разрешить"ni bosing.':'Bu brauzer gapni taniy olmaydi. Chrome yoki Edge\'da oching.';
+const oddiy=s=>s.toLowerCase().replace(/[‘’ʻʼ`´']/g,'').replace(/[^\p{L}\p{N} ]/gu,' ').split(/\s+/).filter(Boolean);
+let hozir=null;function tingla(b,n,kut,kalit){if(hozir){hozir.stop();return}if(window.speechSynthesis)speechSynthesis.cancel();
+  const r=new SR();r.lang='uz-UZ';r.interimResults=true;r.maxAlternatives=1;let ox='',t0=0,xato='';hozir=r;b.classList.add('on');b.textContent='Tinglayapman… (to\'xtatish)';n.className='n';n.textContent='';
+  r.onspeechend=()=>{t0=performance.now()};r.onresult=e=>{ox=[...e.results].map(x=>x[0].transcript).join(' ').trim();n.textContent=ox};r.onerror=e=>{xato=e.error};
+  r.onend=()=>{hozir=null;b.classList.remove('on');b.textContent='Qayta gapirish';if(!ox){n.className='n yo';n.textContent=XT[xato]||('Tanilmadi'+(xato?': '+xato:'.'));J.gaplar[kalit]={xato:xato||'bo\'sh'};return}
+    const kech=t0?Math.round(performance.now()-t0):null;let f=null;if(kut){const a=oddiy(kut),q=oddiy(ox);f=Math.round(a.filter(w=>q.includes(w)).length/a.length*100)}J.gaplar[kalit]={tanildi:ox,mos:f,ms:kech};n.className='n '+(f==null||f>=70?'ok':'yo');n.textContent=`Eshitdim: "${ox}"`+(f==null?'':` — ${f}% mos`)};
+  try{r.start()}catch(e){hozir=null;n.textContent=e.message}}
+G.forEach((g,i)=>{const l=document.createElement('li'),d=document.createElement('div'),b=document.createElement('button'),n=document.createElement('span');d.textContent=g+'?';b.type='button';b.textContent='Gapirish';b.disabled=!SR;b.setAttribute('aria-label','Gapirish: '+g);n.className='n';n.setAttribute('role','status');b.onclick=()=>tingla(b,n,g,g);l.append(d,b,n);$('gp').append(l)});
+$('erk').disabled=!SR;$('erk').onclick=()=>tingla($('erk'),$('erkN'),null,'erkin');
+$('nus').onclick=async()=>{const s='Jarvis ovoz sinovi\n'+JSON.stringify(J,null,1);try{await navigator.clipboard.writeText(s);$('nusN').textContent='Nusxalandi. Chatga Ctrl+V qiling.'}catch(e){$('mt').value=s;$('mt').select();$('nusN').textContent='Nusxalab bo\'lmadi. Yuqoridagi matn maydonida turibdi, belgilab nusxalang.'}};
+</script></body></html>
