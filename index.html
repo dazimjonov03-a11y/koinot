@@ -1182,7 +1182,7 @@ function vOvoz(){$('tmOv').textContent=vOv?'🔊':'🔇';OV.bor()}
 const OV=(()=>{const PRE=1.4,ZR={binafsha:.85,boron:.72,chol:.3,gaz:1.08,lava:.95,muz:1.58,neft:.8,oltin:1.18,temir:1.14,texno:.5,yer:1.46,jonli:2.52},VQ={gal:'galaktika',qosh:'qoshish',sot:'sotish',div:'dividend',bol:'bolinish',oxiri:'yakun'};
   let c=null,mg,fg,au=null,ro=[],ri=0,url='',cur=null,duck=1,fxg=.58,stopT=0,bx=null;const B={};
   const nom=k=>k.k==='tug'?(n=>n?(KL[n].b||n):'jonli')(KV[k.L[0].it.t]):VQ[k.k];
-  const ol=n=>B[n]||(B[n]=fetch(`ovoz/${n}.mp3`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>c.decodeAudioData(b)).then(b=>B[n]={b}).catch(()=>{setTimeout(()=>delete B[n],5000);return null}));
+  const SON={},ol=n=>B[n]||(performance.now()-(SON[n]||-9e9)<4000?null:(SON[n]=performance.now(),B[n]=fetch(`ovoz/${n}.mp3`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>c.decodeAudioData(b)).then(b=>B[n]={b}).catch(()=>{setTimeout(()=>delete B[n],5000);return null})));
   const ramp=(p,v,t)=>{p.cancelScheduledValues(c.currentTime);p.setTargetAtTime(v,c.currentTime,t)};
   function yukla(i,play){ri=i;if(url)URL.revokeObjectURL(url);url='';if(ro.length){url=URL.createObjectURL(ro[i].g||ro[i].f);au.src=url;bosh()}else au.src='ovoz/musiqa.mp3';if(play)au.play().catch(()=>{})}
   // boshidan qirqish: AAC kadrma-kadr kesiladi, boshqa formatlarda o'sha soniyadan boshlanadi
@@ -1199,14 +1199,14 @@ const OV=(()=>{const PRE=1.4,ZR={binafsha:.85,boron:.72,chol:.3,gaz:1.08,lava:.9
     // keyingi sahnalar ovozini oldindan tayyorlash, o'tganini xotiradan chiqarish
     const kerak=new Set();for(let i=ki;i<TM.K.length&&(i<ki+2||TM.K[i].t0-f<30*TM.sp);i++){const n=nom(TM.K[i]);if(n){kerak.add(n);ol(n)}}for(const n in B)if(B[n].b&&!kerak.has(n)&&!VQn.has(n)&&!(cur&&cur.n===n))delete B[n];
     let s=k,o=f-k.t0,n=nom(k);if(k.k==='tug'){if(k.v===false)n='jonli';o+=PRE}
-    if(q&&q.k==='tug'&&f>q.t0-PRE){s=q;n=nom(q);o=f-q.t0+PRE}
+    if(q&&q.k==='tug'&&f>q.t0-PRE){s=q;n=nom(q);o=f-q.t0+PRE;const h=KL[KV[q.L[0].it.t]];if(!h||!h.v||h.v.readyState<3)n='jonli'}
     if(n==='jonli')ol(n);
     const b=n&&B[n]&&B[n].b;if(cur&&cur.k!==s&&!n&&f>cur.k.t0+cur.k.dur+.8)jim(.5);
     if(b&&o<b.duration-.15){const hoz=cur&&cur.k===s&&cur.n===n?cur.o+(c.currentTime-cur.t)*cur.sp:-9;if(!cur||cur.k!==s||cur.n!==n||cur.sp!==TM.sp||Math.abs(hoz-o)>.22)chal(s,n,b,o,TM.sp)}
     // zarbadan oldin musiqa nafas oladi
     let d=1,e=.58;if(s.k==='tug'){const t=f-s.t0,z=ZR[n]??1;e=.58-.2*sm(z-.35,z-.05,t)*(1-sm(z+1.4,z+2.6,t));d=1-.68*sm(z-.8,z-.12,t)*(1-sm(z+.05,z+1.5,t))-.12*sm(z+1.5,z+2.5,t)*(1-sm(9.5,11,t))}else if(s.k==='sot')d=1-.3*sm(0,.6,o)*(1-sm(4,7,o));else if(s.k==='oxiri')d=1-.95*sm(5,8.8,o);
     const m=(ro.length?.6:.62)*d;if(zor||Math.abs(e-fxg)>.004){fxg=e;ramp(fg.gain,e,.04)}if(zor||Math.abs(m-duck)>.004){duck=m;ramp(mg.gain,m,zor?.5:.05)}}
-  const VQn=new Set(Object.values(VQ));
+  const VQn=new Set([...Object.values(VQ),'jonli']); // bular xotiradan chiqarilmaydi
   // foydalanuvchi musiqasi: faqat shu brauzerdagi IndexedDB'da
   const baza=()=>bx||(bx=new Promise((h,y)=>{const r=indexedDB.open('koinot-musiqa',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>h(r.result);r.onerror=y}));
   function yoz(){$('mzN').textContent=ro.length?ro.map((x,i)=>(ro.length>1?i+1+'. ':'')+x.n).join(', '):'Hozir saytning o\'z musiqasi chalinadi (organ, kosmos).';$('mzO').style.display=ro.length?'':'none';$('mzQ').style.display=ro.length?'block':'none';$('mzS').value=ro.length?ro[0].s||0:0}
