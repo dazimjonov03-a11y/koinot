@@ -188,7 +188,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 <p id="tmX"></p>
 </section>
 <div id="tmE" class="hide" role="status"></div>
-<div id="mzP" class="hide" role="dialog" aria-label="Film musiqasi"><b>FILM MUSIQASI</b><p id="mzN"></p><button id="mzT" type="button">Fayl tanlash</button><button id="mzO" type="button">Saytning musiqasi</button><button id="mzY" type="button">Yopish</button><small>Faylingiz faqat shu qurilmada saqlanadi, internetga chiqmaydi.</small><input id="mzF" type="file" accept="audio/*,.mp3,.m4a,.flac,.ogg,.wav" multiple hidden></div>
+<div id="mzP" class="hide" role="dialog" aria-label="Film musiqasi"><b>FILM MUSIQASI</b><p id="mzN"></p><button id="mzT" type="button">Fayl tanlash</button><button id="mzO" type="button">Saytning musiqasi</button><button id="mzY" type="button">Yopish</button><small>MP3 yoki video (MKV, MP4). Faylingiz faqat shu qurilmada saqlanadi, internetga chiqmaydi.</small><input id="mzF" type="file" accept="audio/*,video/mp4,video/webm,video/x-matroska,.mp3,.m4a,.flac,.ogg,.wav,.mp4,.mkv,.webm" multiple hidden></div>
 <div id="tmVs" aria-hidden="true"></div><div id="kr" aria-hidden="true"></div><div id="tmBig" aria-live="polite"></div>
 <style>
 #tmP{position:fixed;z-index:12;left:16px;right:16px;bottom:16px;padding:12px 18px 10px;background:rgba(4,10,22,.93);border:1px solid rgba(58,216,255,.45);box-shadow:0 0 40px rgba(58,216,255,.12)}
@@ -1209,7 +1209,23 @@ const OV=(()=>{const PRE=1.4,ZR={binafsha:.85,boron:.72,chol:.3,gaz:1.08,lava:.9
   function yoz(){$('mzN').textContent=ro.length?ro.map((x,i)=>(ro.length>1?i+1+'. ':'')+x.n).join(', '):'Hozir saytning o\'z musiqasi chalinadi (organ, kosmos).';$('mzO').style.display=ro.length?'':'none'}
   async function meniki(L){ro=L;if(c)yukla(0,vOv&&TM.play);yoz();try{const d=await baza();await new Promise((h,y)=>{const t=d.transaction('f','readwrite');t.objectStore('f').put(L,'royxat');t.oncomplete=h;t.onerror=t.onabort=y})}catch(e){if(L.length)$('mzN').textContent+=' (saqlab bo\'lmadi, keyingi safar qayta tanlaysiz)'}}
   async function ochil(){yoz();try{const d=await baza(),L=await new Promise((h,y)=>{const r=d.transaction('f').objectStore('f').get('royxat');r.onsuccess=()=>h(r.result);r.onerror=y});if(L&&L.length&&!ro.length){ro=L;if(c)yukla(0,vOv&&TM.play);yoz()}}catch(e){}}
-  $('mzF').onchange=e=>{const L=[...e.target.files].map(f=>({n:f.name,f}));e.target.value='';if(L.length)meniki(L)};
+  // OBS yozuvi (.mkv): tasviri tashlanib, faqat AAC ovozi shu qurilmaning o'zida ajratib olinadi
+  async function mkvOvoz(f,foiz){const W=4<<20;let b=new Uint8Array(0),b0=0,p=0,A=null,T=null,oxP=-1;const out=[];
+    const bor=async n=>{if(p>=b0&&p+n<=b0+b.length)return;b0=p;b=new Uint8Array(await f.slice(p,p+Math.max(W,n)).arrayBuffer());const z=Math.floor(p/f.size*100);if(z!==oxP)foiz(oxP=z)};
+    const vint=(o,id)=>{const x=b[o];let n=1;while(n<9&&!(x&(256>>n)))n++;if(n>8)throw Error('mkv');let v=id?x:x&((256>>n)-1),bir=!id&&v===(256>>n)-1;for(let i=1;i<n;i++){v=v*256+b[o+i];if(b[o+i]!==255)bir=false}return[v,n,bir]};
+    const son=(o,n)=>{let v=0;for(let i=0;i<n;i++)v=v*256+b[o+i];return v};
+    const yop=()=>{if(T&&T.tur===2&&!A)A=T;T=null},IDX=[96000,88200,64000,48000,44100,32000,24000,22050,16000,12000,11025,8000];let hd=null;
+    while(p<f.size-2){await bor(Math.min(16,f.size-p));const[id,a]=vint(p-b0,true),[sz,c1,nom]=vint(p-b0+a,false);p+=a+c1;
+      if(id===0x18538067||id===0x1F43B675||id===0x1654AE6B||id===0xA0){if(id===0x1F43B675)yop();continue}
+      if(id===0xAE){yop();T={};continue}if(nom)throw Error('mkv');
+      if(T&&(id===0xD7||id===0x83||id===0x86||id===0x63A2)){await bor(sz);const o=p-b0;if(id===0xD7)T.n=son(o,sz);else if(id===0x83)T.tur=son(o,sz);else if(id===0x86)T.k=String.fromCharCode(...b.subarray(o,o+sz)).replace(/\0/g,'');else T.asc=b.slice(o,o+sz)}
+      else if(id===0xA3||id===0xA1){if(!A)throw Error('ovoz yo\'q');await bor(Math.min(12,sz));const o=p-b0,[tn,n]=vint(o,false);if(tn===A.n){if(!hd){if(!/^A_AAC/.test(A.k)||!A.asc)throw Error('AAC emas');let ot=A.asc[0]>>3,fi=(A.asc[0]&7)<<1|A.asc[1]>>7,ch=A.asc[1]>>3&15;if(fi>12||ot>4)throw Error('AAC emas');hd=[ot,fi,ch]}
+          if(b[o+n+2]&6)throw Error('mkv');await bor(sz);const d=b.slice(p-b0+n+3,p-b0+sz),L=d.length+7,[ot,fi,ch]=hd;out.push(new Uint8Array([255,241,(ot-1)<<6|fi<<2|ch>>2,(ch&3)<<6|L>>11,L>>3&255,(L&7)<<5|31,252]),d)}}
+      p+=sz}
+    if(!out.length)throw Error('ovoz yo\'q');return new Blob(out,{type:'audio/aac'})}
+  $('mzF').onchange=async e=>{const F=[...e.target.files],L=[];e.target.value='';for(const f of F){if(!/\.mkv$/i.test(f.name)){L.push({n:f.name,f});continue}
+      try{L.push({n:f.name.replace(/\.mkv$/i,''),f:await mkvOvoz(f,z=>{$('mzN').textContent=`Videodan ovozi olinyapti: ${z}%`})})}catch(x){$('mzN').textContent=`"${f.name}" ovozini olib bo'lmadi (${x.message}). Uni MP3 qilib tanlang.`;return}}
+    if(L.length)meniki(L)};
   document.addEventListener('visibilitychange',()=>bor());ochil();
   return{bor,kadr,meniki,get holat(){return{c:c&&c.state,cur:cur&&[cur.n,+(cur.o+(c.currentTime-cur.t)*cur.sp).toFixed(2)],au:au&&[au.currentTime,au.paused,au.src.slice(0,5)],mg:mg&&mg.gain.value,B:Object.keys(B),ro:ro.map(x=>x.n)}}}})();
 // kliplar filmda kerak bo'ladigan tartibda bittalab yuklanadi; yuklanmagani jonli tug'ilish bilan ko'rsatiladi
