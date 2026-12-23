@@ -918,7 +918,7 @@ function buildRet(g,it,sh){
   for(const [sx,sy] of [[-1,-1],[1,-1],[1,1],[-1,1]]){const k=1.52;o+=`<path d="M${sx*k} ${sy*(k-.18)}L${sx*k} ${sy*k}L${sx*(k-.18)} ${sy*k}" stroke="${c}" stroke-width="1.6"/>`}
   o+=`<path d="M-1.62 0H-1.9M1.62 0H1.9M0 -1.62V-1.9M0 1.62V1.9" stroke="${c}" stroke-opacity=".7" stroke-width="1"/>`;
   $('rG').innerHTML=o;
-  RET={it,sh,txt:[[`◎ ${it.t} · ${PTN[it.ptype]||'SAYYORA'}`,c],[`ULUSH ${sh.toFixed(1)}%`,c],[it.p==null?'':`FOYDA ${it.p>=0?'+':''}${it.p.toFixed(1)}%`,pc],[`ORBITA-${String(G[st.g].items.indexOf(it)+1).padStart(2,'0')}${it.kun!=null?' · BUGUN '+(it.kun>=0?'+':'')+it.kun.toFixed(2)+'%':''}`,'#9fc4ff']]};
+  RET={it,sh,txt:[[`◎ ${it.t} · ${it.turi||PTN[it.ptype]||'SAYYORA'}`,c],[`ULUSH ${sh.toFixed(1)}%`,c],[it.p==null?'':`FOYDA ${it.p>=0?'+':''}${it.p.toFixed(1)}%`,pc],[`ORBITA-${String(G[st.g].items.indexOf(it)+1).padStart(2,'0')}${it.kun!=null?' · BUGUN '+(it.kun>=0?'+':'')+it.kun.toFixed(2)+'%':''}`,'#9fc4ff']]};
   $('rT').innerHTML=RET.txt.map(([t,cc],i)=>`<text data-i="${i}" style="fill:${cc}">${esc(t)}</text>`).join('');
 }
 let RET=null;
@@ -1233,9 +1233,11 @@ const OV=(()=>{const PRE=1.4,ZR={binafsha:.85,boron:.72,chol:.3,gaz:1.08,lava:.9
   document.addEventListener('visibilitychange',()=>bor());ochil();
   return{bor,kadr,meniki,get holat(){return{c:c&&c.state,cur:cur&&[cur.n,+(cur.o+(c.currentTime-cur.t)*cur.sp).toFixed(2)],au:au&&[au.currentTime,au.paused,au.src.slice(0,5)],mg:mg&&mg.gain.value,B:Object.keys(B),ro:ro.map(x=>x.n)}}}})();
 // kliplar filmda kerak bo'ladigan tartibda bittalab yuklanadi; yuklanmagani jonli tug'ilish bilan ko'rsatiladi
-function vTayyor(){vOvoz();if(vTayyor.on)return;vTayyor.on=true;const L=[...new Set(TM.IT.filter(x=>KV[x.it.t]&&x.E.length).sort((a,b)=>a.E[0].n-b.E[0].n).map(x=>KV[x.it.t]))];
-  const T=new THREE.TextureLoader(),tx=(u,k,q)=>T.load('kino/'+u,t=>{t.anisotropy=4;k[q]=t;R.initTexture(t);if(TM.kino){TM.IT.forEach(x=>kinoMat(x,true));isit()}});
-  L.forEach(n=>{const k=KL[n];tx(n+'_yuza.webp',k,'yt');if(k.hs)tx(n+'_halqa.webp',k,'ht')});
+// sayyora yuzalari: avval eski ko'rinish chiqadi, rasm tayyor bo'lgach filmdagi yuzaga almashadi
+function yuzlar(){if(yuzlar.on)return;yuzlar.on=true;const T=new THREE.TextureLoader(),L=[...new Set(TM.IT.map(x=>KV[x.it.t]).filter(Boolean))];
+  const tx=(n,u,k,q)=>T.load('kino/'+u,t=>{t.anisotropy=8;k[q]=t;R.initTexture(t);TM.IT.forEach(x=>{if(KV[x.it.t]===n)kinoMat(x,!!TM.kino)});isit()});
+  L.forEach(n=>{const k=KL[n];tx(n,n+'_yuza.webp',k,'yt');if(k.hs)tx(n,n+'_halqa.webp',k,'ht')})}
+function vTayyor(){vOvoz();yuzlar();if(vTayyor.on)return;vTayyor.on=true;const L=[...new Set(TM.IT.filter(x=>KV[x.it.t]&&x.E.length).sort((a,b)=>a.E[0].n-b.E[0].n).map(x=>KV[x.it.t]))];
   // birinchi 3 klip darrov, qolganlari film ularga yaqinlashganda yuklanadi
   const B=[...new Set(L.map(n=>KL[n].b||n))],vaqt=b=>{const q=TM.K&&TM.K.find(q=>q.k==='tug'&&(KL[KV[q.L[0].it.t]]?.b||KV[q.L[0].it.t])===b);return q?q.t0-TM.f:0};
   (async()=>{let i=0,xato=0;for(const n of B){while(i>2&&vaqt(n)>90)await new Promise(r=>setTimeout(r,1500));i++;const k=KL[n];if(k.v)continue;try{const m=new Image();m.className='tmN';m.alt='';m.src=`kino/${n}_son.webp`;const r=await fetch(`kino/${n}.mp4`);if(!r.ok)throw 0;const v=document.createElement('video');v.className='tmV';v.playsInline=true;v.muted=true;v.preload='auto';v.src=URL.createObjectURL(await r.blob());$('tmVs').append(v,m);v.load();m.decode&&m.decode().catch(()=>{});Object.values(KL).forEach(q=>{if(q===k||q.b===n){q.v=v;q.m=m}})}catch(e){xato=1}}if(xato)vTayyor.on=false})()}
@@ -1243,11 +1245,15 @@ function vTayyor(){vOvoz();if(vTayyor.on)return;vTayyor.on=true;const L=[...new 
 let isT=0;function isit(){clearTimeout(isT);isT=setTimeout(()=>{try{R.compile(S,C)}catch(e){}},60)}
 function vOch(x){const k=KL[KV[x.it.t]],v=k&&k.v;if(!v||v.readyState<3||v.error||!k.m.naturalWidth||!k.yt||k.hs&&!k.ht)return false;TM.kl=k;k.m.style.filter=k.f||'';v.currentTime=0;return true}
 // film paytida shu sayyoralarning yuzasi va halqasi klipdagidek bo'ladi
-function kinoMat(x,on){const k=KL[KV[x.it.t]],m=x.it.mesh;if(!k||on&&(!k.yt||k.hs&&!k.ht))return;
-  if(on&&k.hs&&!x.rg){x.rg=new THREE.Mesh(new THREE.RingGeometry(1.45,2.35,96),new THREE.MeshStandardMaterial({side:THREE.DoubleSide,transparent:true,depthWrite:false,roughness:.9}));x.ro=1;x.yr=true;m.add(x.rg)}const r=x.rg;if(x.yr)r.visible=on;
-  if(on===!!x.km)return;if(on){x.km={m:m.material,q:m.rotation.y,c:x.it.cloud&&x.it.cloud.visible};m.material=k.mt=k.mt||new THREE.MeshStandardMaterial({map:k.yt,emissiveMap:k.yt,emissive:new THREE.Color(k.e,k.e,k.e),roughness:.82,metalness:0,bumpMap:k.yt,bumpScale:.012});if(x.it.cloud)x.it.cloud.visible=false}
-  else{m.material=x.km.m;m.rotation.set(0,x.km.q,0);if(x.it.cloud)x.it.cloud.visible=x.km.c;x.km=x.mq=null}
-  if(r){const q=r.material;x.rk=x.rk||[q.map,q.emissive.clone(),q.emissiveMap||null,r.rotation.x];const h=on&&k.hs;q.map=h?k.ht:x.rk[0];q.emissiveMap=h?k.ht:x.rk[2];q.emissive.copy(x.rk[1]);q.color.setScalar(h?.42:1);if(h)q.emissive.setScalar(.34);r.rotation.set(x.rk[3],0,0);x.rq=null;r.scale.setScalar(h?k.hs:1);q.needsUpdate=true}}
+const YOR={gaz:.7,chol:.6,binafsha:.68,muz:.7,temir:.66,oltin:.66,lava:.72,boron:.8,texno:.8,neft:.85};
+const YUZ={yer:['YERSIMON',0x6fb6ff],gaz:['GAZ GIGANT',0x9fe4e4],temir:['TEMIR SAYYORA',0xff9a6a],oltin:['OLTIN SAYYORA',0xffd36a],chol:["CHO'L SAYYORA",0xffc89a],binafsha:['BINAFSHA SAYYORA',0xc79bff],neft:['NEFT SAYYORA',0xffa066],texno:['TEXNO SAYYORA',0x76ff3a],muz:['MUZ SAYYORA',0xbfe4ff],boron:["BO'RONLI SAYYORA",0x6fa8ff],lava:['LAVA SAYYORA',0xff7a2a]};
+function kinoMat(x,on){const k=KL[KV[x.it.t]],m=x.it.mesh;if(!k||!k.yt||k.hs&&!k.ht)return;
+  if(on&&k.hs&&!x.rg){x.rg=new THREE.Mesh(new THREE.RingGeometry(1.45,2.35,96),new THREE.MeshStandardMaterial({side:THREE.DoubleSide,transparent:true,depthWrite:false,roughness:.9}));x.ro=1;x.yr=true;m.add(x.rg)}const r=x.rg;if(x.yr)r.visible=on; // koinotda halqa faqat 100%+ foydada
+  if(!x.km){x.km={q:0};m.material=k.mt=k.mt||new THREE.MeshStandardMaterial({map:k.yt,emissiveMap:k.yt,emissive:new THREE.Color(k.e,k.e,k.e),roughness:.82,metalness:0,bumpMap:k.yt,bumpScale:.012});if(x.it.cloud)x.it.cloud.visible=false;const y=YUZ[KV[x.it.t].replace('P','')];if(y){x.it.turi=y[0];m.children.forEach(c=>{const u=c.material&&c.material.uniforms;if(u&&u.c&&u.k)u.c.value.setHex(y[1])})}
+    if(r&&k.hs){const q=r.material;q.map=q.emissiveMap=k.ht;q.color.setScalar(.42);q.emissive.setScalar(.34);r.scale.setScalar(k.hs);q.needsUpdate=true;x.rk=r.rotation.x}}
+  k.mt.color.setScalar(on?1:YOR[KV[x.it.t].replace('P','')]||1); // koinotda chiroq kuchliroq: och yuzalar oqarib ketmasin
+  if(on===!!x.ko)return;x.ko=on;if(on)x.km.q=m.rotation.y;else{m.rotation.set(0,x.km.q,0);x.mq=null}
+  if(r){r.rotation.set(x.rk??r.rotation.x,0,0);x.rq=null}}
 function vYop(){TM.IT.forEach(x=>x.it.mesh.visible=true);Object.values(KL).forEach(k=>{const v=k.v,m=k.m;if(!v)return;if(!v.paused)v.pause();v.style.opacity=0;v.style.visibility='hidden';v.style.webkitMaskImage=v.style.maskImage=v.style.transform='';m.style.opacity=0;m.style.visibility='hidden'});TM.yop=0;TM.vt=-1}
 // t — sahna boshidan soniya. Video tugashida sayyoraning o'zi (kesma rasm) joyida qoladi, atrofidagi fon chetdan ichkariga
 // erib jonli yulduzlarga almashadi, kamera uzoqlashadi va kesma jonli sayyoraga o'tadi: kadr almashmaydi
@@ -1409,6 +1415,7 @@ let CO=-1;
 
 resize();crumbs();fly(V(),0);
 requestAnimationFrame(t=>{prev=t;frame(t)});
+setTimeout(yuzlar,RM?0:1100);
 setTimeout(()=>{$('boot').classList.add('off');scramble($('uTot'),fmt(totSom),1400)},RM?0:900);
 }
 }
