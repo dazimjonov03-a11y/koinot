@@ -19,12 +19,12 @@ button[aria-pressed=true],#b{background:var(--c);color:#04101c}#b{font-size:20px
 <div class="q"><button id="b">Suhbatni boshlash</button></div>
 <div id="x" role="alert"></div><div id="o"></div><div class="g" id="g" aria-live="polite"></div>
 <ul><li>Bir marta bosasiz, keyin tugmasiz gaplashaverasiz.</li><li>Gapirayotganida gapini bo'lib ko'ring, to'xtab sizni eshitishi kerak.</li><li>Quloqchin bilan sinasangiz, o'z ovozini eshitib chalg'imaydi.</li><li>Bu yerda portfel ma'lumoti yo'q. Faqat suhbat va ovoz sinovi.</li></ul>
-<small>Suhbat paytida mikrofon ovozi Google Gemini'ga boradi. 90 soniya jim tursangiz yoki sahifadan chiqsangiz, o'zi uziladi.</small>
+<small>Suhbat paytida mikrofon ovozi Google Gemini'ga boradi. 90 soniya jim tursangiz yoki sahifa yarim daqiqa ko'rinmay tursa, o'zi uziladi.</small>
 </main><script>
 {const $=i=>document.getElementById(i),xot=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){return null}};
 const URL_='wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=';
 const QOIDA=" Faqat o'zbek tilida, Toshkentcha og'zaki va tabiiy gapir, boshqa tilga o'tma. Odatda 1-3 gap ayt, uzun ma'ruza qilma. Suhbatdoshing Toshkentda yashaydi, investitsiya, dasturlash va o'yinlarga qiziqadi; unga \"siz\" deb murojaat qil. Tirik suhbatdoshday bo'l: gapiga munosabat bildir, ba'zan bitta savol ber. Bu sinov suhbati: senda portfel raqamlari, narxlar va yangiliklar yo'q. Ularni so'rasa, o'ylab topma, hozircha ulanmaganini ayt. Sun'iy intellekt ekaningni yashirma.";
-const KIM={Nova:{ovoz:'Sulafat',t:"Sen Novasan: dadil, hazilkash, iliq va quvnoq qiz ovozli yordamchi."},Mirrix:{ovoz:'Charon',t:"Sen Mirrixsan: xotirjam, vazmin, o'ylab gapiradigan yigit ovozli yordamchi."}};
+const KIM={Nova:{ovoz:'Sulafat',t:"Isming Nova. Dadil, hazilkash, iliq va quvnoq qiz ovozli yordamchisan. O'zing haqingda birinchi shaxsda gapir: Men Novaman."},Mirrix:{ovoz:'Charon',t:"Isming Mirrix. Xotirjam, vazmin, o'ylab gapiradigan yigit ovozli yordamchisan. O'zing haqingda birinchi shaxsda gapir: Men Mirrixman."}};
 let kim=xot('jvOvoz')==='Mirrix'?'Mirrix':'Nova',kalit=xot('jvGemini')||'',ws=null,seans=0,mic=null,inA=null,outA=null,an=null,uch=0,MAN=[],yoq=false,sath=0,oxGap=0,kut=0,T=[],oxFaol=0,pUz=null,pU=null,bosh=0;
 const holat=t=>$('h').textContent=t,xato=t=>$('x').textContent=t;
 function tanla(k){kim=k;xot('jvOvoz',k);$('n').setAttribute('aria-pressed',k==='Nova');$('r').setAttribute('aria-pressed',k==='Mirrix');document.body.classList.toggle('m',k==='Mirrix')}
@@ -47,7 +47,7 @@ function yopildi(e,i,id){if(id!==seans)return;const s=e.reason||'';ws=null;
 function ula(i,id){holat('Ulanyapman');const w=ws=new WebSocket(URL_+encodeURIComponent(kalit));const tm=setTimeout(()=>{if(!yoq&&ws===w)w.close()},12000);
  w.onopen=()=>w.send(JSON.stringify(sozla(YOL[i])));w.onclose=e=>{clearTimeout(tm);if(ws===w)yopildi(e,i,id)};
  let nav=Promise.resolve();w.onmessage=ev=>{nav=nav.then(async()=>{let j;try{j=JSON.parse(typeof ev.data==='string'?ev.data:await ev.data.text())}catch(e){return}if(id!==seans||ws!==w)return;
-  if(j.setupComplete){clearTimeout(tm);yoq=true;bosh=oxFaol=performance.now();holat('Eshityapman');w.send(JSON.stringify({realtimeInput:{text:"Suhbatdoshing hozir ulandi. O'zingni bir gapda tanishtirib, salomlash."}}));return}
+  if(j.setupComplete){clearTimeout(tm);yoq=true;bosh=oxFaol=performance.now();holat('Eshityapman');w.send(JSON.stringify({realtimeInput:{text:"Suhbatdoshing hozir ulandi. Salomlash, ismingni ayt va nimani gaplashamiz deb so'ra. Bitta qisqa gap, o'zingni maqtama."}}));return}
   if(j.goAway)$('o').textContent="Bitta suhbat 15 daqiqagacha bo'ladi, hozir uziladi.";
   const c=j.serverContent;if(!c)return;if(c.interrupted){jim();pU=null;holat('Eshityapman')}
   if(c.inputTranscription)yoz(0,c.inputTranscription.text);if(c.outputTranscription)yoz(1,c.outputTranscription.text);
@@ -62,7 +62,7 @@ async function boshla(){if(!kalit){$('k').hidden=false;$('ki').focus();xato('Avv
   m.port.onmessage=e=>{let r=0;for(const v of e.data)r+=v*v;r=Math.sqrt(r/1024)/32768;sath=r;const n=performance.now();if(r>.02&&!MAN.length){oxGap=n;kut=1;oxFaol=n}if(MAN.length)oxFaol=n;if(ws&&yoq&&ws.readyState===1){ws.send(JSON.stringify({realtimeInput:{audio:{data:b64(e.data.buffer),mimeType:'audio/pcm;rate=16000'}}}));if(n-oxFaol>90000){toxta();holat("Jim qoldingiz, suhbat tugadi")}}};
   ula(0,id)}catch(e){if(id!==seans)return;toxta();xato(e.name==='NotAllowedError'?'Mikrofonga ruxsat bering: manzil qatoridagi belgini bosing.':e.name==='NotFoundError'?'Mikrofon topilmadi.':'Xato: '+e.message)}}
 function toxta(){seans++;yoq=false;const w=ws;ws=null;if(w)try{w.close()}catch(e){}if(outA)jim();if(mic)mic.getTracks().forEach(t=>t.stop());[inA,outA].forEach(a=>{if(a)a.close().catch(()=>{})});mic=inA=outA=an=null;sath=0;$('b').textContent='Suhbatni boshlash';$('b').classList.remove('t');holat('Tayyor')}
-$('b').onclick=()=>$('b').classList.contains('t')?toxta():boshla();document.addEventListener('visibilitychange',()=>{if(document.hidden&&$('b').classList.contains('t'))toxta()});
+$('b').onclick=()=>$('b').classList.contains('t')?toxta():boshla();let yT=0;document.addEventListener('visibilitychange',()=>{clearTimeout(yT);if(document.hidden&&$('b').classList.contains('t'))yT=setTimeout(()=>{toxta();xato("Sahifa yarim daqiqa yopiq turdi, shuning uchun suhbat to'xtatildi.")},30000)});addEventListener('pagehide',toxta);
 // jonli yulduz: gapirganda ovozga qarab harakatlanadi
 const X=$('c').getContext('2d'),RM=matchMedia('(prefers-reduced-motion:reduce)').matches,D=new Uint8Array(256);let y=0;
 (function chiz(t){requestAnimationFrame(chiz);let v=0;if(an&&MAN.length){an.getByteTimeDomainData(D);for(const d of D)v+=(d-128)**2;v=Math.sqrt(v/256)/40}else v=Math.min(1,sath*5)*.6;y+=(Math.min(1,v)-y)*.25;const s=RM?0:t/1000,rang=kim==='Nova'?[88,223,255]:[255,140,95],C=a=>`rgba(${rang},${a})`;X.clearRect(0,0,760,760);
