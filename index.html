@@ -28,7 +28,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 </style>
 <div id="boot">
 <svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" fill="none" stroke="#3ad8ff" stroke-width="3" stroke-dasharray="50 16 8 16"/><circle cx="60" cy="60" r="38" fill="none" stroke="#ffc94a" stroke-width="2" stroke-dasharray="3 9"/><circle cx="60" cy="60" r="10" fill="#3ad8ff"/></svg>
-<h1>JARVIS</h1>
+<h1>KOINOT</h1>
 <p id="bootMsg">Koinot yuklanmoqda…</p>
 </div>
 
@@ -47,7 +47,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 </style>
 <div id="lock">
 <form id="lockF">
-<h1>JARVIS</h1>
+<h1>KOINOT</h1>
 <p>Portfel koinoti himoyalangan</p>
 <label for="pw">Parol</label>
 <input id="pw" type="password" autocomplete="current-password" autofocus>
@@ -77,7 +77,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 </style>
 
 <header id="top">
-<div class="brand"><b>ADF · JARVIS</b><span>Portfel koinoti</span></div>
+<div class="brand"><b>ADF · KOINOT</b><span>Portfel koinoti</span></div>
 <nav id="crumb" aria-label="Yo'l"></nav>
 <button id="back" class="hide" aria-label="Orqaga">‹ Orqaga</button>
 </header>
@@ -408,7 +408,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
-<script src="jarvis.js?v=4"></script>
+<script src="yordamchi.js?v=5"></script>
 <script>
 const VER='2.1.6';
 try{fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER&&sessionStorage.getItem('kv')!==m[1]){sessionStorage.setItem('kv',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}catch(e){}
@@ -443,7 +443,7 @@ function advice(g){
   }else if(g.id==='au'){
     const o=g.items[0];L.push(`NBU hisobiga boshqa qo'shilmaydi (15.12 qaror). Oltin faqat narx o'sishi uchun.`);if(o.p!=null)L.push(`Hozir xarid narxiga nisbatan ${o.p>=0?'+':''}${o.p.toFixed(1)}%.`);
   }
-  return L.length?`<h4>JARVIS TAVSIYASI</h4>`+L.map(x=>`<p>${x}</p>`).join(''):'';
+  return L.length?`<h4>TAVSIYA</h4>`+L.map(x=>`<p>${x}</p>`).join(''):'';
 }
 
 async function unlock(pw){
@@ -1416,7 +1416,7 @@ let CO=-1;
 
 resize();crumbs();fly(V(),0);
 requestAnimationFrame(t=>{prev=t;frame(t)});
-try{window.jarvisUla&&jarvisUla({G,D,USD,totSom,fmt,usd,num,goU,goG,goP,goT,goV,goH,holat:()=>st.lv,joyi:()=>st.lv==='p'||st.lv==='d'?st.g+','+st.k:''})}catch(e){console.error('Jarvis',e)}
+try{window.yordamchiUla&&yordamchiUla({G,D,USD,totSom,fmt,usd,num,goU,goG,goP,goT,goV,goH,holat:()=>st.lv,joyi:()=>st.lv==='p'||st.lv==='d'?st.g+','+st.k:''})}catch(e){console.error('Yordamchi',e)}
 setTimeout(yuzlar,RM?0:1100);
 setTimeout(()=>{$('boot').classList.add('off');scramble($('uTot'),fmt(totSom),1400)},RM?0:900);
 }

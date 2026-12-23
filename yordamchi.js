@@ -1,4 +1,4 @@
-/* Jarvis: ovozli savol-javob. Javoblar shu sahifadagi portfel ma'lumotidan hisoblanadi.
+/* Nova va Mirrix: ovozli savol-javob. Javoblar shu sahifadagi portfel ma'lumotidan hisoblanadi.
    Ovozda faqat foiz va birja narxi aytiladi; portfel summasi va dona soni faqat ekranda ko'rinadi.
    Gemini (ixtiyoriy): kalit faqat shu brauzerda turadi. Unga faqat nom, foiz, ulush va birja narxi boradi. */
 (function(root){
@@ -90,15 +90,19 @@ function Miya(A){ // A:{G,D,USD,totSom,fmt,usd,num}
     if(FIKR.test(s))return maslahat();
     if(/nima qila olasan|yordam|qanday savol|nima bilasan/.test(s))return J('Narx, foyda, bugungi o\'zgarish, xarid zonasi va dividendlarni so\'rashingiz mumkin. Biror aksiyani ko\'rsat desangiz, o\'sha sayyoraga olib boraman.',[]);
     if(pf||/\bjami|umumiy|hammasi|hisobot|qanday ahvol|ahvol|nima gap|yangilik|qancha pul/.test(s)||/bugun/.test(s)&&W.length<5)return hisobot();
-    if(/salom|assalom|jarvis/.test(s))return J('Assalomu alaykum. Eshitaman.',[],{tingla:true});
+    if(/salom|assalom|chaqir|qalaysan|yaxshimisan/.test(s))return J('Assalomu alaykum. Eshitaman.',[],{tingla:true,salom:true});
     return J('Tushunmadim, boshqacha qilib so\'rang. Masalan: bugun qaysi aksiya o\'sdi?',[],{tingla:true,erkin:true})}
   // Gemini uchun qisqa holat: summa, dona va xaridlar kirmaydi
   function kontekst(){const q=v=>v==null?'?':sg(v)+Math.abs(v).toFixed(1)+'%';return`Ma'lumot vaqti: ${D.vaqt}. Portfel bugun: ${P(kunP)}.${D.maqsad_jami?` Maqsadning ${Math.floor(totSom/D.maqsad_jami*100)}% bajarilgan.`:''} Savatlar: ${G.map(g=>g.name+' '+Math.round(g.share*100)+'%').join(', ')}.\nAktivlar (nom | savat | narx | bugun | olgandan beri foyda | portfeldagi ulush | kelishilgan xarid zonalari):\n`+H.map(h=>`${h.nom} (${h.it.t}) | ${h.g.name} | ${narxYoz(h)} | ${q(h.it.kun)} | ${q(h.it.p)} | ${(h.som/totSom*100).toFixed(1)}% | ${(h.it.zona||[]).filter(z=>!z.yuqori).map(z=>num(z.narx)).join(', ')||'-'}`).join('\n')}
   return{javob,kontekst}}
 
 /* ---------- Gemini: erkin suhbat va jonli ovoz ---------- */
-const GURL='https://generativelanguage.googleapis.com/v1beta/',MATN=['gemini-3.8-flash','gemini-3.1-flash-lite'],TTS=['gemini-3.8-flash-tts','gemini-3.8-flash-lite-tts'],OHANG='Calm, warm and confident personal assistant, native Uzbek speaker from Tashkent, natural conversational pace, slight smile';
-const QOIDA=`Sen Jarvissan, shaxsiy investitsiya yordamchisi. Suhbatdoshingga "siz" deb murojaat qil. Faqat o'zbek tilida, lotin yozuvida, og'zaki va samimiy javob ber: 2-4 ta qisqa gap. Ro'yxat, yulduzcha, emoji va belgi ishlatma, chunki javob ovoz chiqarib o'qiladi. Sonlarni so'z bilan yoz (masalan: olti butun o'ndan olti foiz).
+const GURL='https://generativelanguage.googleapis.com/v1beta/',MATN=['gemini-3.8-flash','gemini-3.1-flash-lite'],TTS=['gemini-3.8-flash-tts','gemini-3.8-flash-lite-tts'];
+const KIM={Nova:{ovoz:'Sulafat',zaxira:'Madina',jins:'qiz',ohang:'Young woman, playful, bold and quick-witted, warm smile in the voice, native Uzbek speaker from Tashkent, lively conversational pace',xar:"Sen Novasan, shaxsiy investitsiya yordamchisi: dadil, hazilkash, gapni cho'zmaydigan qiz. Ba'zan yengil hazil qilasan, lekin pul masalasida jiddiysan.",salom:["Salom! Nova shu yerda. Xo'sh, nimani ko'ramiz?","Voy, keldingizmi! Qani, so'rang.","Salom! Portfelni titkilaymizmi?"],tanish:"Salom! Men Novaman. Endi portfelingizga birga ko'z-quloq bo'lamiz."},
+Mirrix:{ovoz:'Charon',zaxira:'Sardor',jins:'bola',ohang:'Calm, warm and confident man, measured and reassuring, native Uzbek speaker from Tashkent, natural conversational pace, slight smile',xar:"Sen Mirrixsan, shaxsiy investitsiya yordamchisi: xotirjam, vazmin, o'ylab gapiradigan yigit. Shoshiltirmaysan, asosini bir-ikki gapda aytasan.",salom:['Assalomu alaykum. Mirrix eshitadi.','Assalomu alaykum. Bemalol, so\'rang.','Salom. Nimadan boshlaymiz?'],tanish:'Assalomu alaykum. Men Mirrixman. Portfelingiz bo\'yicha yoningizdaman.'}};
+// gap boshidagi ism: chaqirilgan yordamchini topadi va savoldan olib tashlaydi
+function chaqir(t){const m=String(t).match(/^\s*(?:hey|ey|salom|assalomu alaykum)?[\s,]*(nova|novva|nowa|noba|mirrix|mirrih|mirix|mirih|mirrikh|mirriy|mirrig)(?:ni|ga|xon|jon)?(?![\p{L}])[\s,.!?]*/iu);if(!m)return{matn:t};return{kim:/^n/i.test(m[1])?'Nova':'Mirrix',matn:t.slice(m[0].length).trim()||'salom'}}
+const QOIDA=` Suhbatdoshingga "siz" deb murojaat qil. Faqat o'zbek tilida, lotin yozuvida, og'zaki va samimiy javob ber: 2-4 ta qisqa gap. Ro'yxat, yulduzcha, emoji va belgi ishlatma, chunki javob ovoz chiqarib o'qiladi. Sonlarni so'z bilan yoz (masalan: olti butun o'ndan olti foiz).
 Savol ovozdan tanilgan, so'zlar xato bo'lishi mumkin: ma'nosini toping.
 Agar savol aniq raqam haqida bo'lsa (narx, foyda, bugungi o'zgarish, soni, xarid sanasi, zona, dividend) yoki biror aksiyani ko'rsatishni so'rasa, o'zing javob berma, faqat bitta qator yoz: SAVOL: <aksiyaning aniq nomi va savol>.
 Quyidagi ma'lumotdan boshqa raqam, yangilik yoki prognozni o'ylab topma. Bilmasang, bilmasligingni ayt. Yangiliklarni ko'ra olmaysan.
@@ -108,13 +112,13 @@ async function gxato(r){let m='';try{const j=await r.json();m=(j.error&&(j.error
 const XGAP=e=>e.kod===429?'Gemini limiti hozircha tugadi.':e.kod===400&&/api.?key/i.test(e.message)||e.kod===401||e.kod===403?'Gemini kaliti qabul qilinmadi. ⋯ ichida kalitni tekshiring.':e.name==='AbortError'||e.kod==='vaqt'?'Gemini javobi kechikdi.':e.kod?`Gemini xatosi (${e.kod}).`:"Gemini'ga ulanib bo'lmadi.";
 async function gemini(kalit,modellar,tana,signal,aniq){let ox;for(const model of modellar){const r=await fetch(GURL+'interactions',{method:'POST',signal,headers:{'x-goog-api-key':kalit,'Content-Type':'application/json'},body:JSON.stringify({model,store:false,...tana})});if(r.ok)return r;ox=await gxato(r);if(ox.kod===400&&!aniq&&!/api.?key/i.test(ox.message)){const o={...tana};if(!tana.stream)delete o.generation_config;const r2=await fetch(GURL+'interactions',{method:'POST',signal,headers:{'x-goog-api-key':kalit,'Content-Type':'application/json'},body:JSON.stringify({model,...o})});if(r2.ok)return r2}if(![404,429,500,503].includes(ox.kod))throw ox}throw ox}
 const matnOl=j=>{const o=[];(j.steps||j.outputs||[]).forEach(x=>{if(x.type==='model_output'||x.type==='text'||!x.type)(x.content||[x]).forEach(c=>{if(typeof c.text==='string'&&(c.type==='text'||!c.type))o.push(c.text)})});return(o.join('')||j.output_text||'').replace(/[*#_`]/g,'').trim()};
-async function suhbatlash(kalit,kontekst,tarix,savol,signal){const kir=(tarix.length?"Oldingi suhbat:\n"+tarix.map(x=>`Savol: ${x[0]}\nJarvis: ${x[1]}`).join('\n')+'\n\n':'')+'Yangi savol: '+savol;
-  const tana={system_instruction:QOIDA+"\n\nHOZIRGI HOLAT\n"+kontekst,input:kir},ichki=new AbortController(),uz=()=>ichki.abort();if(signal.aborted)uz();signal.addEventListener('abort',uz);
+async function suhbatlash(kalit,kim,kontekst,tarix,savol,signal){const kir=(tarix.length?"Oldingi suhbat:\n"+tarix.map(x=>`Savol: ${x[0]}\nJavobing: ${x[1]}`).join('\n')+'\n\n':'')+'Yangi savol: '+savol;
+  const tana={system_instruction:KIM[kim].xar+' '+QOIDA+"\n\nHOZIRGI HOLAT\n"+kontekst,input:kir},ichki=new AbortController(),uz=()=>ichki.abort();if(signal.aborted)uz();signal.addEventListener('abort',uz);
   const bitta=async model=>{let ox;for(const d of['minimal','low'])try{const r=await gemini(kalit,[model],{...tana,generation_config:{thinking_level:d}},ichki.signal,true),t=matnOl(await r.json());if(!t)throw new GXato("bo'sh",'');return t}catch(e){ox=e;if(e.kod!==400||/api.?key/i.test(e.message))throw e}throw ox};
   // asosiy model 5 soniyada javob bermasa yoki xato qilsa, yengil model ham qo'shiladi; birinchi javob olinadi
   try{return await new Promise((ok,yoq)=>{let kut=2,x1=null,bosh=false;const ikki=()=>{if(bosh)return;bosh=true;clearTimeout(tm);bitta(MATN[1]).then(ok,xato)},xato=e=>{x1=x1||e;ikki();if(--kut===0)yoq(x1)},tm=setTimeout(ikki,5000);bitta(MATN[0]).then(t=>{clearTimeout(tm);ok(t)},xato)})}finally{signal.removeEventListener('abort',uz);uz()}}
 // ovozni bo'laklab oladi: birinchi bo'lak kelishi bilan chala boshlaydi
-async function ovozOl(kalit,ovoz,matn,signal,bolak){const r=await gemini(kalit,TTS,{input:[{type:'user_input',content:[{type:'text',text:matn,annotations:[{type:'speech_metadata',style:OHANG}]}]}],response_format:{type:'audio'},generation_config:{speech_config:[{voice:ovoz}]},stream:true},signal);
+async function ovozOl(kalit,kim,matn,signal,bolak){const r=await gemini(kalit,TTS,{input:[{type:'user_input',content:[{type:'text',text:matn,annotations:[{type:'speech_metadata',style:KIM[kim].ohang}]}]}],response_format:{type:'audio'},generation_config:{speech_config:[{voice:KIM[kim].ovoz}]},stream:true},signal);
   const rd=r.body.getReader(),td=new TextDecoder();let q='',n=0;const ber=l=>{if(!l.startsWith('data:'))return;const t=l.slice(5).trim();if(!t||t==='[DONE]')return;let j;try{j=JSON.parse(t)}catch(e){return}if(j.error)throw new GXato(j.error.code||'oqim',j.error.message||'');const d=j.delta;if(d&&d.type==='audio'&&d.data){n++;bolak(pcm(d.data))}};
   for(;;){const{done,value}=await rd.read();q+=value?td.decode(value,{stream:true}):'';const L=q.split(/\r?\n/);q=L.pop();L.forEach(ber);if(done){ber(q);break}}if(!n)throw new GXato("bo'sh",'')}
 function pcm(b64){const s=atob(b64),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);let o=0;if(b.length>44&&b[0]===82&&b[1]===73&&b[2]===70&&b[3]===70)o=44;const n=(b.length-o)>>1,v=new DataView(b.buffer,o),f=new Float32Array(n);for(let i=0;i<n;i++)f[i]=v.getInt16(i*2,true)/32768;return f}
@@ -130,36 +134,37 @@ body:has(#top.kn) #jvB,body:has(#top.kn) #jvP{display:none}
 @media (max-width:700px){#jvB{top:auto;bottom:auto;top:58px;right:12px;padding:0 13px}#jvB span{display:none}#jvP{top:112px;bottom:auto;max-height:calc(100% - 130px)}#jvJ{font-size:18px}}`;
 function ulash(A){const d=document,$=i=>d.getElementById(i),M=Miya(A),SR=root.SpeechRecognition||root.webkitSpeechRecognition,SS=root.speechSynthesis;
   const st=d.createElement('style');st.textContent=CSS;d.head.append(st);const w=d.createElement('div');
-  w.innerHTML=`<button id="jvB" type="button" aria-label="Jarvisga savol berish"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>JARVIS</span></button>
-<section id="jvP" class="hide" role="dialog" aria-label="Jarvis"><button id="jvX" type="button" aria-label="Yopish">×</button><div id="jvH" role="status"></div><p id="jvS"></p><p id="jvJ" aria-live="polite"></p><ul id="jvE"></ul><p id="jvM"></p>
+  w.innerHTML=`<button id="jvB" type="button" aria-label="Yordamchiga savol berish"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span></span></button>
+<section id="jvP" class="hide" role="dialog" aria-label="Yordamchi"><button id="jvX" type="button" aria-label="Yopish">×</button><div id="jvH" role="status"></div><p id="jvS"></p><p id="jvJ" aria-live="polite"></p><ul id="jvE"></ul><p id="jvM"></p>
 <form id="jvF"><input id="jvI" autocomplete="off" placeholder="Yoki yozib so'rang" aria-label="Savolni yozing"><button type="submit">So'rash</button><button id="jvZ" type="button" aria-label="Namunalar va ovoz sozlamasi" aria-expanded="true">⋯</button></form><div id="jvN"></div><div id="jvO"></div><form id="jvK"></form></section>`;d.body.append(...w.childNodes);
   let r=null,V=null,gapda=false,ketma=0,seans=0;const xot=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
-  let kalit=xot('jvGemini')||'',ism=xot('jvOvoz')||'Sardor',tarix=[],bekor=null,ac=null,gDam=0;const GO={Charon:'Charon',Sulafat:'Sulafat'},SAQ=new Map();let suhbat=xot('jvSuhbat')!=='0';
-  const holat=(t)=>{$('jvH').textContent=t;const L=t==='TINGLAYAPMAN';$('jvB').classList.toggle('t',L);$('jvB').querySelector('span').textContent=L?'TINGLAYAPMAN':'JARVIS'};
-  function ovozlar(){if(!SS)return;const U=SS.getVoices().filter(v=>/^uz/i.test(v.lang));V=U.find(v=>v.name.includes(ism))||U[0]||null;panel(U)}
+  let kalit=xot('jvGemini')||'',ism=(o=>KIM[o]?o:/Sulafat|Madina/.test(o)?'Nova':'Mirrix')(xot('jvOvoz')||''),tarix=[],bekor=null,ac=null,gDam=0;const SAQ=new Map();let suhbat=xot('jvSuhbat')!=='0';
+  const holat=(t)=>{$('jvH').textContent=ism.toUpperCase()+' · '+t;const L=t==='TINGLAYAPMAN';$('jvB').classList.toggle('t',L);$('jvB').querySelector('span').textContent=L?'TINGLAYAPMAN':ism.toUpperCase();$('jvB').title=ism+'ga savol bering'};
+  function ovozlar(){if(!SS)return;const U=SS.getVoices().filter(v=>/^uz/i.test(v.lang));V=U.find(v=>v.name.includes(KIM[ism].zaxira))||U[0]||null;panel(U)}
   function panel(U){const o=$('jvO');o.textContent='';const tug=(t,b,f)=>{const x=d.createElement('button');x.type='button';x.textContent=t;x.setAttribute('aria-pressed',b);x.onclick=f;o.append(x)};
-    const tan=k=>()=>{toxta();ism=k;xot('jvOvoz',k);actx();ovozlar();ayt('Assalomu alaykum, men Jarvisman.')};
-    if(U.length||kalit)o.append('Ovoz:');if(kalit)for(const k in GO)tug(k==='Charon'?'Charon (erkak)':'Sulafat (ayol)',ism===k,tan(k));
-    if(U.length){['Sardor','Madina'].forEach(k=>{if(U.some(v=>v.name.includes(k)))tug(k,GO[ism]&&kalit?false:!!V&&V.name.includes(k),tan(k))})}else if(!kalit) o.append("Bu brauzerda o'zbekcha ovoz yo'q, javob yozuvda chiqadi. Edge'da gapiradi.");
+    o.append('Yordamchi:');for(const k in KIM)tug(k,ism===k,()=>{toxta();almash(k);actx();gapir(KIM[k].tanish)});
+    if(!U.length&&!kalit)o.append("Bu brauzerda o'zbekcha ovoz yo'q, javob yozuvda chiqadi. Edge'da gapiradi.");
     if(SR)tug('Suhbat davom etsin',suhbat,()=>{suhbat=!suhbat;xot('jvSuhbat',suhbat?'1':'0');panel(U)})}
+  function almash(k){ism=k;xot('jvOvoz',k);ovozlar();holat('TAYYOR')}
+  function gapir(t){$('jvS').textContent='';$('jvE').textContent='';$('jvJ').textContent=t;ayt(t)}
   function kalitOyna(x){const f=$('jvK');f.textContent='';const l=d.createElement('label'),q=d.createElement('div'),b=d.createElement('button'),p=d.createElement('p');p.setAttribute('role','status');
-    if(kalit){l.textContent='Gemini ulangan: jonli ovoz va erkin suhbat ishlaydi.';b.type='button';b.textContent="Kalitni shu brauzerdan o'chirish";b.onclick=()=>{toxta();kalit='';try{localStorage.removeItem('jvGemini')}catch(e){}tarix=[];SAQ.clear();ism='Sardor';xot('jvOvoz',ism);ovozlar();kalitOyna()};q.append(b);p.textContent=x||''}
+    if(kalit){l.textContent='Gemini ulangan: jonli ovoz va erkin suhbat ishlaydi.';b.type='button';b.textContent="Kalitni shu brauzerdan o'chirish";b.onclick=()=>{toxta();kalit='';try{localStorage.removeItem('jvGemini')}catch(e){}tarix=[];SAQ.clear();ovozlar();kalitOyna()};q.append(b);p.textContent=x||''}
     else{l.textContent='Gemini kaliti (jonli ovoz va erkin suhbat uchun)';l.htmlFor='jvKI';const i=d.createElement('input');i.id='jvKI';i.type='password';i.autocomplete='off';i.spellcheck=false;i.placeholder='Kalitni shu yerga qo\'ying';b.type='submit';b.textContent='Ulash';q.append(i,b);p.textContent=x||"Kalit faqat shu brauzerda saqlanadi. Google'ga aksiya nomlari, foizlar va savolingiz boradi, summalar bormaydi.";
-      f.onsubmit=async e=>{e.preventDefault();const k=i.value.trim();if(!k)return;b.disabled=true;p.textContent='Tekshirilyapti…';try{const r=await fetch(GURL+'models?pageSize=1',{headers:{'x-goog-api-key':k}});if(!r.ok)throw await gxato(r);kalit=k;const ok=(()=>{try{localStorage.setItem('jvGemini',k);return true}catch(e){return false}})();ism='Charon';xot('jvOvoz',ism);actx();ovozlar();kalitOyna(ok?'':'Brauzer saqlashga ruxsat bermadi, keyingi safar kalitni qayta kiritasiz.');ayt('Assalomu alaykum! Men Jarvisman. Endi bemalol gaplashsak bo\'ladi.')}catch(e){b.disabled=false;p.textContent=e.kod===400||e.kod===401||e.kod===403?"Kalit noto'g'ri. To'liq nusxalanganini tekshiring.":XGAP(e)}}}
+      f.onsubmit=async e=>{e.preventDefault();const k=i.value.trim();if(!k)return;b.disabled=true;p.textContent='Tekshirilyapti…';try{const r=await fetch(GURL+'models?pageSize=1',{headers:{'x-goog-api-key':k}});if(!r.ok)throw await gxato(r);kalit=k;const ok=(()=>{try{localStorage.setItem('jvGemini',k);return true}catch(e){return false}})();actx();ovozlar();kalitOyna(ok?'':'Brauzer saqlashga ruxsat bermadi, keyingi safar kalitni qayta kiritasiz.');gapir(KIM[ism].tanish)}catch(e){b.disabled=false;p.textContent=e.kod===400||e.kod===401||e.kod===403?"Kalit noto'g'ri. To'liq nusxalanganini tekshiring.":XGAP(e)}}}
     f.append(l,q,p)}
   function actx(){const X=root.AudioContext||root.webkitAudioContext;if(!ac&&X)ac=new X();if(ac&&ac.state==='suspended')ac.resume();return ac}
   if(SS){SS.addEventListener&&SS.addEventListener('voiceschanged',ovozlar)}ovozlar();kalitOyna();setTimeout(ovozlar,1500);
   $('jvN').append(...["Bugun nima gap?","Qaysi aksiya ko'proq o'sdi?","Zonaga qaysi biri yaqin?","Bitkoinni ko'rsat"].map(t=>{const b=d.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{toxta();actx();savol(t)};return b}));
   let MAN=[];function toxta(){seans++;gapda=false;if(bekor){bekor.abort();bekor=null}MAN.forEach(x=>{try{x.stop()}catch(e){}});MAN=[];if(SS)SS.cancel();if(r){const q=r;r=null;try{q.abort()}catch(e){}}}
-  function ayt(t,keyin){if(t&&kalit&&GO[ism]&&Date.now()>gDam&&actx())return aytG(t,keyin);aytB(t,keyin)}
+  function ayt(t,keyin){if(t&&kalit&&Date.now()>gDam&&actx())return aytG(t,keyin);aytB(t,keyin)}
   // Gemini ovozi; 9 soniyada boshlanmasa yoki xato bo'lsa, brauzer ovozi gapiradi
   async function aytG(t,keyin){const id=++seans,k=ism+'|'+t;let uch=0,n=0,B=[];gapda=true;holat('OVOZ TAYYORLANYAPTI');
     const chal=f=>{if(id!==seans||!f.length)return;const b=ac.createBuffer(1,f.length,24000);b.copyToChannel(f,0);const s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);uch=Math.max(uch,ac.currentTime+(n?.02:.08));s.start(uch);uch+=b.duration;MAN.push(s);if(!n++)holat('GAPIRYAPMAN')};
     const oxiri=()=>{setTimeout(()=>{if(id!==seans)return;gapda=false;MAN=[];holat('TAYYOR');keyin&&keyin()},Math.max(0,(uch-ac.currentTime)*1000+120))};
     if(SAQ.has(k)){SAQ.get(k).forEach(chal);oxiri();return}
     const c=bekor=new AbortController();let kech=false;const tm=setTimeout(()=>{if(!n){kech=true;c.abort()}},9000);
-    try{await ovozOl(kalit,GO[ism],t,c.signal,f=>{B.push(f);chal(f)});clearTimeout(tm);if(id!==seans)return;SAQ.set(k,B);if(SAQ.size>25)SAQ.delete(SAQ.keys().next().value);oxiri()}
-    catch(e){clearTimeout(tm);if(id!==seans)return;if(n){oxiri();return}const x=kech?new GXato('vaqt',''):e;if(x.kod===429)gDam=Date.now()+60000;$('jvM').textContent=XGAP(x)+(V?` Hozircha ${V.name.includes('Madina')?'Madina':'Sardor'} gapiradi.`:'');aytB(t,keyin)}}
+    try{await ovozOl(kalit,ism,t,c.signal,f=>{B.push(f);chal(f)});clearTimeout(tm);if(id!==seans)return;SAQ.set(k,B);if(SAQ.size>25)SAQ.delete(SAQ.keys().next().value);oxiri()}
+    catch(e){clearTimeout(tm);if(id!==seans)return;if(n){oxiri();return}const x=kech?new GXato('vaqt',''):e;if(x.kod===429)gDam=Date.now()+60000;$('jvM').textContent=XGAP(x)+(V?' Hozircha zaxira ovozda gapiraman.':'');aytB(t,keyin)}}
   function aytB(t,keyin){const id=++seans;if(!t||!SS||!V){gapda=false;holat('TAYYOR');keyin&&V&&keyin();return}SS.cancel();gapda=true;holat('GAPIRYAPMAN');
     const L=t.match(/[^.?!]+[.?!]*/g)||[t];let qoldi=L.length;const tam=()=>{if(id!==seans)return;gapda=false;holat('TAYYOR');keyin&&keyin()};
     L.forEach(p=>{const u=new SpeechSynthesisUtterance(p.trim());u.voice=V;u.lang=V.lang;u.rate=1.05;u.onend=u.onerror=()=>{if(--qoldi===0)tam()};SS.speak(u)});
@@ -170,10 +175,11 @@ function ulash(A){const d=document,$=i=>d.getElementById(i),M=Miya(A),SR=root.Sp
     q.onend=()=>{if(id!==seans)return;r=null;holat('TAYYOR');if(m){ketma=0;savol(m);return}$('jvS').textContent=davom?'':"Eshitilmadi. Tugmani bosib, qaytadan gapiring.";if(XT[x])$('jvM').textContent=XT[x]};
     try{q.start()}catch(e){r=null;holat('TAYYOR');$('jvM').textContent=e.message}}
   function och(o){if(!o)return;if(o==='u')A.goU();else if(o==='t')setTimeout(A.goT,1600);else if(o==='v'||o==='h'){if(A.holat()!=='u')A.goU();setTimeout(o==='v'?A.goV:A.goH,60)}else if(typeof o==='string')A.goG(+o[1]);else A.goP(o.gi,o.k)}
-  async function savol(t){$('jvM').textContent='';$('jvP').classList.remove('hide');$('jvS').textContent='«'+t+'»';let j;try{j=M.javob(t)}catch(e){console.error(e);j={gap:"Hisoblashda xato chiqdi, boshqacha so'rab ko'ring.",ekran:[]}}
+  async function savol(t){const asl=t,ch=chaqir(t);if(ch.kim){if(ch.kim!==ism)almash(ch.kim);t=ch.matn}$('jvM').textContent='';$('jvP').classList.remove('hide');$('jvS').textContent='«'+asl+'»';let j;try{j=M.javob(t)}catch(e){console.error(e);j={gap:"Hisoblashda xato chiqdi, boshqacha so'rab ko'ring.",ekran:[]}}
     if(j.jim){toxta();holat('TAYYOR');$('jvP').classList.add('hide');return}
+    if(j.salom){const S=KIM[ism].salom;j.gap=S[Math.random()*S.length|0]}
     if(j.erkin&&kalit){const id=++seans,c=bekor=new AbortController(),tm=setTimeout(()=>c.abort(),45000);ix(true);$('jvJ').textContent='';$('jvE').textContent='';holat("O'YLAYAPMAN");
-      try{let x=await suhbatlash(kalit,M.kontekst(),tarix.slice(-4),t,c.signal);clearTimeout(tm);if(id!==seans)return;const q=x.match(/^\s*SAVOL:\s*(.+)/i);let k=null;if(q){k=M.javob(q[1]);if(k.jim||k.erkin&&!k.och)k=null}j=k||{gap:q?'Buni aniqlay olmadim, boshqacha so\'rang.':x.slice(0,900),ekran:[]}}
+      try{let x=await suhbatlash(kalit,ism,M.kontekst(),tarix.slice(-4),t,c.signal);clearTimeout(tm);if(id!==seans)return;const q=x.match(/^\s*SAVOL:\s*(.+)/i);let k=null;if(q){k=M.javob(q[1]);if(k.jim||k.erkin&&!k.och)k=null}j=k||{gap:q?'Buni aniqlay olmadim, boshqacha so\'rang.':x.slice(0,900),ekran:[]}}
       catch(e){clearTimeout(tm);if(id!==seans)return;const g=XGAP(e);$('jvM').textContent=g+(e.message&&e.kod&&e.kod!==429?' '+String(e.message).slice(0,160):'');j={...j,tingla:false,tamom:true,gap:/Gemini kaliti kerak|^Tushunmadim/.test(j.gap)?g+' Aniq raqamlarni so\'rasangiz, javob beraman.':j.gap}}}
     else if(j.erkin&&/Gemini kaliti kerak/.test(j.gap)){j.tamom=true;j.kalitOch=true}
     if(j.gap&&!j.jim){tarix.push([t,j.gap]);if(tarix.length>8)tarix.shift()}
@@ -186,5 +192,5 @@ function ulash(A){const d=document,$=i=>d.getElementById(i),M=Miya(A),SR=root.Sp
   $('jvF').onsubmit=e=>{e.preventDefault();const t=$('jvI').value.trim();if(!t)return;$('jvI').value='';toxta();ovozli=false;actx();savol(t)};
   d.addEventListener('visibilitychange',()=>{if(d.hidden){toxta();holat('TAYYOR')}});holat('TAYYOR');
   return{savol,tingla}}
-if(typeof module!=='undefined')module.exports={Miya,butun,kasr,foiz,matnOl,QOIDA};else root.jarvisUla=ulash;
+if(typeof module!=='undefined')module.exports={Miya,butun,kasr,foiz,matnOl,QOIDA,chaqir};else root.yordamchiUla=ulash;
 })(typeof window!=='undefined'?window:globalThis);
