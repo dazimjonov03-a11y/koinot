@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jonli suhbat sinovi</title><link rel="icon" href="belgi/192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600&family=Rajdhani:wght@500;600&display=swap">
+<style>
+:root{color-scheme:dark;--c:#58dfff;--mut:#a9bbd3}*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;background:#04070f;color:#f4fbff;font:500 18px/1.4 Rajdhani,system-ui,sans-serif;display:grid;justify-items:center;align-content:start;padding:20px 16px 40px}
+body.m{--c:#ff9a6b}main{width:100%;max-width:640px;text-align:center}h1{font:600 20px Orbitron,sans-serif;margin:0 0 14px}
+[hidden]{display:none!important}canvas{width:min(100%,380px);aspect-ratio:1;display:block;margin:0 auto}#h{font:600 15px Orbitron,sans-serif;color:var(--c);min-height:24px}
+button,input{font:600 17px Rajdhani,sans-serif;min-height:48px;color:#f4fbff;background:#0a1730;border:1px solid var(--c);padding:0 18px}button{cursor:pointer}:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button[aria-pressed=true],#b{background:var(--c);color:#04101c}#b{font-size:20px;min-height:58px;padding:0 34px}#b.t{background:#d6452a;color:#fff;border-color:#ff9a7a}
+.q{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0}.g{text-align:left;margin:18px 0 0;overflow-wrap:anywhere}.g p{margin:0 0 8px}.g p.s{color:var(--mut)}#x{color:#ffb08f;margin:12px 0}#x:empty{display:none}small,#o{color:var(--mut);font-size:16px}#k input{flex:1;min-width:200px}ul{text-align:left;color:var(--mut);padding-left:22px}
+</style></head><body><main>
+<h1>Jonli suhbat sinovi</h1>
+<div class="q" id="p"><button id="n" aria-pressed="true">Nova</button><button id="r" aria-pressed="false">Mirrix</button></div>
+<canvas id="c" width="760" height="760" aria-hidden="true"></canvas>
+<div id="h" role="status">Tayyor</div>
+<form class="q" id="k" hidden><input id="ki" type="password" autocomplete="off" placeholder="Gemini kaliti" aria-label="Gemini kaliti"><button>Saqlash</button></form>
+<div class="q"><button id="b">Suhbatni boshlash</button></div>
+<div id="x" role="alert"></div><div id="o"></div><div class="g" id="g" aria-live="polite"></div>
+<ul><li>Bir marta bosasiz, keyin tugmasiz gaplashaverasiz.</li><li>Gapirayotganida gapini bo'lib ko'ring, to'xtab sizni eshitishi kerak.</li><li>Quloqchin bilan sinasangiz, o'z ovozini eshitib chalg'imaydi.</li><li>Bu yerda portfel ma'lumoti yo'q. Faqat suhbat va ovoz sinovi.</li></ul>
+<small>Suhbat paytida mikrofon ovozi Google Gemini'ga boradi. 90 soniya jim tursangiz yoki sahifadan chiqsangiz, o'zi uziladi.</small>
+</main><script>
+{const $=i=>document.getElementById(i),xot=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){return null}};
+const URL_='wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=';
+const QOIDA=" Faqat o'zbek tilida, Toshkentcha og'zaki va tabiiy gapir, boshqa tilga o'tma. Odatda 1-3 gap ayt, uzun ma'ruza qilma. Suhbatdoshing Toshkentda yashaydi, investitsiya, dasturlash va o'yinlarga qiziqadi; unga \"siz\" deb murojaat qil. Tirik suhbatdoshday bo'l: gapiga munosabat bildir, ba'zan bitta savol ber. Bu sinov suhbati: senda portfel raqamlari, narxlar va yangiliklar yo'q. Ularni so'rasa, o'ylab topma, hozircha ulanmaganini ayt. Sun'iy intellekt ekaningni yashirma.";
+const KIM={Nova:{ovoz:'Sulafat',t:"Sen Novasan: dadil, hazilkash, iliq va quvnoq qiz ovozli yordamchi."},Mirrix:{ovoz:'Charon',t:"Sen Mirrixsan: xotirjam, vazmin, o'ylab gapiradigan yigit ovozli yordamchi."}};
+let kim=xot('jvOvoz')==='Mirrix'?'Mirrix':'Nova',kalit=xot('jvGemini')||'',ws=null,seans=0,mic=null,inA=null,outA=null,an=null,uch=0,MAN=[],yoq=false,sath=0,oxGap=0,kut=0,T=[],oxFaol=0,pUz=null,pU=null,bosh=0;
+const holat=t=>$('h').textContent=t,xato=t=>$('x').textContent=t;
+function tanla(k){kim=k;xot('jvOvoz',k);$('n').setAttribute('aria-pressed',k==='Nova');$('r').setAttribute('aria-pressed',k==='Mirrix');document.body.classList.toggle('m',k==='Mirrix')}
+$('n').onclick=()=>{toxta();tanla('Nova')};$('r').onclick=()=>{toxta();tanla('Mirrix')};tanla(kim);$('k').hidden=!!kalit;
+$('k').onsubmit=e=>{e.preventDefault();const v=$('ki').value.trim();if(!v)return;kalit=v;xot('jvGemini',v);$('ki').value='';$('k').hidden=true;xato('')};
+// urinishlar: to'liq sozlama, sodda sozlama, eski model
+const YOL=[{m:'gemini-3.8-live',f:1},{m:'gemini-3.8-live'},{m:'gemini-3.1-flash-live-preview'}];
+const sozla=y=>({setup:{model:'models/'+y.m,generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:KIM[kim].ovoz}}},...(y.f?{enableAffectiveDialog:true}:{})},systemInstruction:{parts:[{text:KIM[kim].t+QOIDA}]},inputAudioTranscription:y.f?{languageCodes:['uz']}:{},outputAudioTranscription:{},realtimeInputConfig:{automaticActivityDetection:{silenceDurationMs:600}}}});
+function b64(b){let s='';const u=new Uint8Array(b);for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)}
+const IX=`class M extends AudioWorkletProcessor{constructor(){super();this.b=new Int16Array(1024);this.n=0}process(i){const x=i[0][0];if(x)for(const v of x){this.b[this.n++]=Math.max(-1,Math.min(1,v))*32767;if(this.n===1024){this.port.postMessage(this.b.slice(0));this.n=0}}return true}}registerProcessor('m',M)`;
+function jim(){MAN.forEach(s=>{try{s.stop()}catch(e){}});MAN=[];uch=0}
+function chal(d){const s=atob(d),n=s.length>>1,f=new Float32Array(n);if(!n)return;for(let i=0;i<n;i++){let v=s.charCodeAt(2*i)|s.charCodeAt(2*i+1)<<8;if(v>32767)v-=65536;f[i]=v/32768}
+ const b=outA.createBuffer(1,n,24000);b.copyToChannel(f,0);const q=outA.createBufferSource();q.buffer=b;q.connect(an);uch=Math.max(uch,outA.currentTime+.06);q.start(uch);uch+=b.duration;MAN.push(q);q.onended=()=>{MAN=MAN.filter(z=>z!==q);if(!MAN.length&&ws&&yoq)holat('Eshityapman')};
+ if(kut&&oxGap){const ms=performance.now()-oxGap+60;kut=0;if(ms<15000){T.push(ms);const S=[...T].sort((a,b)=>a-b);$('o').textContent=`Javob tezligi: ${(ms/1000).toFixed(1)} soniya, odatda ${(S[S.length>>1]/1000).toFixed(1)} soniya`}}holat('Gapiryapti')}
+function yoz(kimdan,t){if(!t)return;let p=kimdan?pU:pUz;if(!p){p=document.createElement('p');if(!kimdan)p.className='s';p.textContent=kimdan?kim+': ':'Siz: ';$('g').append(p);if(kimdan){pU=p;pUz=null}else{pUz=p;pU=null}while($('g').children.length>12)$('g').firstChild.remove()}p.textContent+=t}
+function yopildi(e,i,id){if(id!==seans)return;const s=e.reason||'';ws=null;
+ if(!yoq){if(/api.?key|permission|unauth/i.test(s)){toxta();kalit='';$('k').hidden=false;xato("Kalit qabul qilinmadi. Qaytadan kiriting.");return}
+  if(i+1<YOL.length){ula(i+1,id);return}toxta();xato(/quota|exceed|limit|exhaust/i.test(s)?"Jonli suhbatning bepul limiti tugagan yoki bu loyihaga ochilmagan. 13:00 dan keyin yana urinib ko'ring.":`Ulanib bo'lmadi (${e.code}). ${s.slice(0,200)}`);return}
+ const m=Math.round((performance.now()-bosh)/1000);toxta();xato(/quota|exceed|limit|exhaust/i.test(s)?'Bepul limit tugadi.':`Aloqa ${m} soniyadan keyin uzildi (${e.code}). ${s.slice(0,200)} Qayta boshlashingiz mumkin.`)}
+function ula(i,id){holat('Ulanyapman');const w=ws=new WebSocket(URL_+encodeURIComponent(kalit));const tm=setTimeout(()=>{if(!yoq&&ws===w)w.close()},12000);
+ w.onopen=()=>w.send(JSON.stringify(sozla(YOL[i])));w.onclose=e=>{clearTimeout(tm);if(ws===w)yopildi(e,i,id)};
+ let nav=Promise.resolve();w.onmessage=ev=>{nav=nav.then(async()=>{let j;try{j=JSON.parse(typeof ev.data==='string'?ev.data:await ev.data.text())}catch(e){return}if(id!==seans||ws!==w)return;
+  if(j.setupComplete){clearTimeout(tm);yoq=true;bosh=oxFaol=performance.now();holat('Eshityapman');w.send(JSON.stringify({realtimeInput:{text:"Suhbatdoshing hozir ulandi. O'zingni bir gapda tanishtirib, salomlash."}}));return}
+  if(j.goAway)$('o').textContent="Bitta suhbat 15 daqiqagacha bo'ladi, hozir uziladi.";
+  const c=j.serverContent;if(!c)return;if(c.interrupted){jim();pU=null;holat('Eshityapman')}
+  if(c.inputTranscription)yoz(0,c.inputTranscription.text);if(c.outputTranscription)yoz(1,c.outputTranscription.text);
+  if(c.modelTurn)(c.modelTurn.parts||[]).forEach(p=>{if(p.inlineData&&/audio/.test(p.inlineData.mimeType||'audio'))chal(p.inlineData.data)});
+  if(c.turnComplete){pU=pUz=null;oxFaol=performance.now()}})}}
+async function boshla(){if(!kalit){$('k').hidden=false;$('ki').focus();xato('Avval Gemini kalitini kiriting.');return}
+ const id=++seans;xato('');$('g').textContent='';$('o').textContent='';T=[];pU=pUz=null;yoq=false;$('b').textContent='Tugatish';$('b').classList.add('t');holat('Mikrofon ochilyapti');
+ try{outA=new AudioContext({sampleRate:24000});outA.resume();an=outA.createAnalyser();an.fftSize=512;an.connect(outA.destination);
+  const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}});if(id!==seans){s.getTracks().forEach(t=>t.stop());return}mic=s;
+  inA=new AudioContext({sampleRate:16000});await inA.resume();const u=URL.createObjectURL(new Blob([IX],{type:'text/javascript'}));await inA.audioWorklet.addModule(u);URL.revokeObjectURL(u);if(id!==seans)return;
+  const q=inA.createMediaStreamSource(mic),m=new AudioWorkletNode(inA,'m');q.connect(m);m.connect(inA.destination);
+  m.port.onmessage=e=>{let r=0;for(const v of e.data)r+=v*v;r=Math.sqrt(r/1024)/32768;sath=r;const n=performance.now();if(r>.02&&!MAN.length){oxGap=n;kut=1;oxFaol=n}if(MAN.length)oxFaol=n;if(ws&&yoq&&ws.readyState===1){ws.send(JSON.stringify({realtimeInput:{audio:{data:b64(e.data.buffer),mimeType:'audio/pcm;rate=16000'}}}));if(n-oxFaol>90000){toxta();holat("Jim qoldingiz, suhbat tugadi")}}};
+  ula(0,id)}catch(e){if(id!==seans)return;toxta();xato(e.name==='NotAllowedError'?'Mikrofonga ruxsat bering: manzil qatoridagi belgini bosing.':e.name==='NotFoundError'?'Mikrofon topilmadi.':'Xato: '+e.message)}}
+function toxta(){seans++;yoq=false;const w=ws;ws=null;if(w)try{w.close()}catch(e){}if(outA)jim();if(mic)mic.getTracks().forEach(t=>t.stop());[inA,outA].forEach(a=>{if(a)a.close().catch(()=>{})});mic=inA=outA=an=null;sath=0;$('b').textContent='Suhbatni boshlash';$('b').classList.remove('t');holat('Tayyor')}
+$('b').onclick=()=>$('b').classList.contains('t')?toxta():boshla();document.addEventListener('visibilitychange',()=>{if(document.hidden&&$('b').classList.contains('t'))toxta()});
+// jonli yulduz: gapirganda ovozga qarab harakatlanadi
+const X=$('c').getContext('2d'),RM=matchMedia('(prefers-reduced-motion:reduce)').matches,D=new Uint8Array(256);let y=0;
+(function chiz(t){requestAnimationFrame(chiz);let v=0;if(an&&MAN.length){an.getByteTimeDomainData(D);for(const d of D)v+=(d-128)**2;v=Math.sqrt(v/256)/40}else v=Math.min(1,sath*5)*.6;y+=(Math.min(1,v)-y)*.25;const s=RM?0:t/1000,rang=kim==='Nova'?[88,223,255]:[255,140,95],C=a=>`rgba(${rang},${a})`;X.clearRect(0,0,760,760);
+ const g=X.createRadialGradient(380,380,20,380,380,300+60*y);g.addColorStop(0,C(.55+.4*y));g.addColorStop(.35,C(.18+.2*y));g.addColorStop(1,C(0));X.fillStyle=g;X.fillRect(0,0,760,760);
+ for(let k=0;k<4;k++){X.beginPath();for(let i=0;i<=120;i++){const a=i/120*Math.PI*2,r=130+k*26+(8+70*y)*Math.sin(a*(3+k)+s*(1+k*.35)*(k%2?-1:1))*(.35+k*.2),px=380+r*Math.cos(a),py=380+r*Math.sin(a);i?X.lineTo(px,py):X.moveTo(px,py)}X.closePath();X.strokeStyle=C(.75-k*.16);X.lineWidth=3;X.stroke()}
+ X.beginPath();X.arc(380,380,70+26*y,0,7);X.fillStyle=C(.95);X.fill()})(0)}
+</script></body></html>
