@@ -9,7 +9,9 @@ const LIMIT=/quota|exceed|limit|exhaust/i,KALIT=/api.?key|permission|unauth/i;
 const ISHCHI=`class M extends AudioWorkletProcessor{constructor(){super();this.b=new Int16Array(1024);this.n=0}process(i){const x=i[0][0];if(x)for(const v of x){this.b[this.n++]=Math.max(-1,Math.min(1,v))*32767;if(this.n===1024){this.port.postMessage(this.b.slice(0));this.n=0}}return true}}registerProcessor('m',M)`;
 const xot=(k,v)=>{try{return v===undefined?localStorage.getItem(k):v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}};
 function b64(b){let s='';const u=new Uint8Array(b);for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)}
-function sozla(o,y,tutqich){const F=o.asboblar.map(a=>y.e?a:{...a,behavior:'BLOCKING'});return{setup:{model:'models/'+y.m,
+// sinxron tarjima: gapirib turganda, navbat kutmay tarjima qiladigan model (ko'rsatma va asbob qabul qilmaydi)
+const SINX='gemini-3.5-live-translate-preview',SYOL=[{m:SINX},{m:SINX,i:1}];
+function sozla(o,y,tutqich){if(o.sinxron){const T={inputAudioTranscription:{},outputAudioTranscription:{}};return{setup:{model:'models/'+y.m,generationConfig:{responseModalities:['AUDIO'],...(y.i?{}:T),translationConfig:{targetLanguageCode:o.sinxron,echoTargetLanguage:false}},...(y.i?T:{})}}}const F=o.asboblar.map(a=>y.e?a:{...a,behavior:'BLOCKING'});return{setup:{model:'models/'+y.m,
   generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:y.v&&o.kutub?{voice:o.kutub}:{prebuiltVoiceConfig:{voiceName:y.k&&o.kutub||o.ovoz}},...(y.t&&!o.tilsiz?{languageCode:'uz-UZ'}:{})}},
   systemInstruction:{parts:[{text:typeof o.qoida==='function'?o.qoida():o.qoida}]},...(F.length?{tools:[{functionDeclarations:F}]}:{}),
   inputAudioTranscription:y.f?{languageCodes:o.tillar||['uz'],...(o.lugat.length?{customVocabulary:o.lugat}:{})}:{},outputAudioTranscription:{},realtimeInputConfig:{automaticActivityDetection:{silenceDurationMs:o.pauza||500}},
@@ -21,7 +23,7 @@ root.jonliQidir=(kalit,savol)=>{const bir=m=>new Promise((ha,yoq)=>{const w=new 
     w.onclose=e=>son(0,new Error(`${m}: ${e.code} ${String(e.reason||'').slice(0,90)}`));
     w.onmessage=ev=>{nav=nav.then(async()=>{const j=JSON.parse(typeof ev.data==='string'?ev.data:await ev.data.text());if(j.setupComplete){w.send(JSON.stringify({realtimeInput:{text:savol}}));return}const c=j.serverContent;if(!c)return;if(c.outputTranscription)t+=c.outputTranscription.text||'';const g=c.groundingMetadata;if(g)W=W.concat((g.groundingChunks||[]).map(x=>x.web).filter(Boolean));if(c.turnComplete)t.trim()?son({t:t.trim(),W}):son(0,new Error(m+': bo\'sh'))}).catch(()=>{})}});
   return bir('gemini-3.8-live').catch(a=>bir('gemini-live-1').catch(b=>{throw new Error(a.message+'; '+b.message)}))};
-root.jonliBoshla=o=>{const YOL=HAMMA.slice(BOSHI[o.model]||0),ESLAT='jvYol5'+(o.model||'1')+(o.kutub?'k':'')+(o.tillar?'t':''),BUGUN=new Date().toDateString();let tirik=true,ws=null,mic=null,inA=null,outA=null,uch=0,MAN=[],yoq=false,bir=false,oxFaol=0,oxGap=0,kut=false,jamiA=0,uY=true,sY=true,aY=true,tutqich='',qayta=0,xayr=false,tez='',yT=0,oxTek=0,tahlil=null,mikK=0,W=null,F=null,B=new Float32Array(32);
+root.jonliBoshla=o=>{const YOL=o.sinxron?SYOL:HAMMA.slice(BOSHI[o.model]||0),ESLAT=o.sinxron?'jvYolS':'jvYol5'+(o.model||'1')+(o.kutub?'k':'')+(o.tillar?'t':''),BUGUN=new Date().toDateString();let tirik=true,ws=null,mic=null,inA=null,outA=null,uch=0,MAN=[],yoq=false,bir=false,oxFaol=0,oxGap=0,kut=false,jamiA=0,uY=true,sY=true,aY=true,tutqich='',qayta=0,xayr=false,tez='',yT=0,oxTek=0,tahlil=null,mikK=0,W=null,F=null,B=new Float32Array(32);
   const eshit=()=>o.holat('ESHITYAPMAN'+tez);
   const jim=()=>{MAN.forEach(s=>{try{s.stop()}catch(e){}});MAN=[];uch=0};
   function tugat(turi,xabar){if(!tirik)return;tirik=false;clearTimeout(yT);document.removeEventListener('visibilitychange',korin);const w=ws;ws=null;if(w)try{w.close()}catch(e){}jim();if(mic)mic.getTracks().forEach(t=>t.stop());[inA,outA].forEach(a=>{if(a)a.close().catch(()=>{})});o.tugadi({turi,xabar:xabar||'',boshlangan:bir})}
@@ -42,12 +44,12 @@ root.jonliBoshla=o=>{const YOL=HAMMA.slice(BOSHI[o.model]||0),ESLAT='jvYol5'+(o.
       if(qaytdi){tutqich='';ula(i);return}
       if(i+1<YOL.length){ula(i+1);return}xot(ESLAT,null);tugat(LIMIT.test(s)?'limit':'ulanmadi',LIMIT.test(s)?'Jonli suhbat limiti hozircha tugagan.':`Jonli suhbatga ulanib bo'lmadi (${e.code}). ${s.slice(0,160)}`)};
     w.onmessage=ev=>{nav=nav.then(async()=>{let j;try{j=JSON.parse(typeof ev.data==='string'?ev.data:await ev.data.text())}catch(e){return}if(!tirik||ws!==w)return;
-      if(j.setupComplete){clearTimeout(tm);yoq=true;xot(ESLAT,i+'|'+BUGUN);oxFaol=performance.now();eshit();if(!bir){bir=true;o.tayyor(y);if(o.salom)yubor({realtimeInput:{text:o.salom}})}else if(!qaytdi)yubor({realtimeInput:{text:'(Aloqa uzilib, qayta ulandi. Salomlashma, jim kutib tur.)'}});return}
+      if(j.setupComplete){clearTimeout(tm);yoq=true;xot(ESLAT,i+'|'+BUGUN);oxFaol=performance.now();eshit();if(!bir){bir=true;o.tayyor(y);if(o.salom)yubor({realtimeInput:{text:o.salom}})}else if(!qaytdi&&!o.sinxron)yubor({realtimeInput:{text:'(Aloqa uzilib, qayta ulandi. Salomlashma, jim kutib tur.)'}});return}
       if(j.sessionResumptionUpdate){const u=j.sessionResumptionUpdate;if(u.resumable&&u.newHandle)tutqich=u.newHandle}
       if(j.toolCall){o.holat('QARAYAPMAN');asbob(j.toolCall)}
       const c=j.serverContent;if(!c)return;if(c.interrupted){jim();uY=sY=aY=true;eshit()}
       if(c.inputTranscription)matn('siz',c.inputTranscription.text);if(c.outputTranscription)matn('u',c.outputTranscription.text);
-      if(c.modelTurn)(c.modelTurn.parts||[]).forEach(p=>{if(p.inlineData&&/audio/.test(p.inlineData.mimeType||'audio'))chal(p.inlineData.data)});
+      if(o.sinxron&&(c.inputTranscription||c.outputTranscription)){qayta=0;oxFaol=performance.now()}if(c.modelTurn&&!o.jim)(c.modelTurn.parts||[]).forEach(p=>{if(p.inlineData&&/audio/.test(p.inlineData.mimeType||'audio'))chal(p.inlineData.data)});
       if(c.turnComplete){uY=sY=aY=true;oxFaol=performance.now();qayta=0;if(xayr&&!MAN.length)tugat('tamom')}}).catch(e=>console.error('jonli',e))}}
   (async()=>{o.holat('ULANYAPMAN');try{outA=new AudioContext({sampleRate:24000});tahlil=outA.createAnalyser();tahlil.fftSize=512;tahlil.smoothingTimeConstant=.3;tahlil.connect(outA.destination);W=new Float32Array(512);F=new Uint8Array(256);outA.resume();const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}});if(!tirik){s.getTracks().forEach(t=>t.stop());return}mic=s;
     inA=new AudioContext({sampleRate:16000});await inA.resume();const u=URL.createObjectURL(new Blob([ISHCHI],{type:'text/javascript'}));await inA.audioWorklet.addModule(u);URL.revokeObjectURL(u);if(!tirik)return;
