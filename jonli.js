@@ -10,7 +10,7 @@ const ISHCHI=`class M extends AudioWorkletProcessor{constructor(){super();this.b
 const xot=(k,v)=>{try{return v===undefined?localStorage.getItem(k):v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}};
 function b64(b){let s='';const u=new Uint8Array(b);for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)}
 function sozla(o,y,tutqich){const F=o.asboblar.map(a=>y.e?a:{...a,behavior:'BLOCKING'});return{setup:{model:'models/'+y.m,
-  generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:y.v&&o.kutub?{voice:o.kutub}:{prebuiltVoiceConfig:{voiceName:y.k&&o.kutub||o.ovoz}},...(y.t?{languageCode:'uz-UZ'}:{})}},
+  generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:y.v&&o.kutub?{voice:o.kutub}:{prebuiltVoiceConfig:{voiceName:y.k&&o.kutub||o.ovoz}},...(y.t&&!o.tilsiz?{languageCode:'uz-UZ'}:{})}},
   systemInstruction:{parts:[{text:typeof o.qoida==='function'?o.qoida():o.qoida}]},tools:[{functionDeclarations:F}],
   inputAudioTranscription:y.f?{languageCodes:['uz'],customVocabulary:o.lugat}:{},outputAudioTranscription:{},realtimeInputConfig:{automaticActivityDetection:{silenceDurationMs:500}},
   ...(y.f?{sessionResumption:tutqich?{handle:tutqich}:{},contextWindowCompression:{slidingWindow:{}}}:{})}}}
