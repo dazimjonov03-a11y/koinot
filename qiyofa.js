@@ -2,14 +2,16 @@
    Rasm bitta, og'iz, qovoq, qorachiq, qosh, bosh va soch shaderda siljitiladi. Rasmlar original, shu sayt uchun chizilgan. */
 (root=>{'use strict';
 const I_s=I=>I?I.s:1,sil=(a,b,v)=>{v=Math.max(0,Math.min(1,(v-a)/(b-a)));return v*v*(3-2*v)},sin=Math.sin,BOY=2.7,VER='?v=1';
-const RANG={Nova:['95,227,255','190,150,255','255,130,205'],Mirrix:['90,150,255','130,200,255','255,205,120']};
+const RANG={Nova:['95,227,255','190,150,255','255,130,205'],Mirrix:['90,150,255','130,200,255','255,205,120']};RANG.NovaReal=RANG.Nova;
 // nuqtalar rasm pikselida (992x992): ustki va pastki qovoq, og'iz chizig'i, og'iz markazi, yuz markazi va iyak
 const ODAM={Nova:{u1:[[368,352],[384,342],[400,336],[416,334],[432,338],[445,348],[457,363]],d1:[[368,352],[382,364],[396,372],[411,376],[426,374],[441,370],[457,363]],u2:[[539,363],[550,350],[563,340],[579,335],[596,336],[609,343],[622,354]],d2:[[539,363],[554,370],[571,375],[588,375],[602,371],[613,364],[622,354]],
  m:[[449,486],[462,490],[480,490],[497,492],[515,489],[530,490],[545,485]],o:[497,37,30,23],yuz:[497,390,575],kip:[19,8],qo:[[438,302],[560,300],[0,0]],soch:9,tepa:0,yon:.04},
+NovaReal:{u1:[[382,384],[394,373],[402,369],[416,367],[430,370],[444,378],[458,390]],d1:[[382,384],[392,389],[403,393],[416,395],[430,393],[444,391],[458,390]],u2:[[538,387],[550,377],[563,367],[578,364],[592,365],[604,372],[616,380]],d2:[[538,387],[550,389],[564,390],[578,391],[592,389],[604,386],[616,380]],
+ m:[[427,546],[447,552],[470,551],[497,554],[522,552],[545,550],[567,543]],o:[497,50,21,29],yuz:[497,430,655],kip:[8,6],qo:[[465,350],[533,348],[2,2]],soch:3.5,tepa:0,yon:.09,rl:1},
 Mirrix:{u1:[[356,381],[372,376],[388,374],[404,374],[420,376],[436,384],[451,394]],d1:[[356,381],[371,393],[386,400],[401,402],[416,401],[432,397],[451,394]],u2:[[541,394],[556,383],[571,375],[587,373],[603,373],[619,374],[634,377]],d2:[[541,394],[557,396],[572,398],[587,399],[602,397],[618,390],[634,377]],
  m:[[432,551],[447,554],[470,554],[497,555],[525,553],[548,552],[562,548]],o:[497,48,30,26],yuz:[497,430,660],kip:[13,4],qo:[[455,358],[538,356],[10,10]],soch:3,tepa:.03,yon:.1}};
 const OV='attribute vec2 a;varying vec2 p;void main(){p=(a-vec2(.05,.1))/.9*992.;gl_Position=vec4(a.x*2.-1.,1.-a.y*2.,0.,1.);}',
-OF=`precision highp float;varying vec2 p;uniform sampler2D T,K;uniform vec2 U1[7],D1[7],U2[7],D2[7],M[7],kp,gz;uniform vec4 oz,hd,yu;uniform vec3 qs[2];uniform vec4 ge;uniform vec2 c;uniform float bd,t,o,en,re,soch,tepa,yon,qk,vq;uniform vec3 R0;
+OF=`precision highp float;varying vec2 p;uniform sampler2D T,K;uniform vec2 U1[7],D1[7],U2[7],D2[7],M[7],kp,gz;uniform vec4 oz,hd,yu;uniform vec3 qs[2];uniform vec4 ge;uniform vec2 c;uniform float rl,bd,t,o,en,re,soch,tepa,yon,qk,vq;uniform vec3 R0;
 float pl(vec2 a[7],float x){float y=a[0].y;for(int i=0;i<6;i++){vec2 A=a[i],B=a[i+1];if(x>=A.x)y=mix(A.y,B.y,clamp((x-A.x)/(B.x-A.x),0.,1.));}return y;}
 float sh(vec2 q){return fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453);}
 float ns(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(sh(i),sh(i+vec2(1,0)),f.x),mix(sh(i+vec2(0,1)),sh(i+vec2(1,1)),f.x),f.y);}
@@ -34,20 +36,20 @@ void main(){vec2 q=p;float cx=yu.x,cy=yu.y,ch=yu.z;
  koz(q,U1,D1,c.x);koz(q,U2,D2,c.y);
  ml=pl(M,q.x);float w=oz.y*(1.+.12*o),nx=(q.x-oz.x)/w,pr=pow(max(0.,1.-nx*nx),.62),op=o*oz.z*pr,yq=ml-op*.2,pa=ml+op*.8,ich=0.,yy=q.y;
  if(op>.4){float hl=oz.w,jo=ch-14.;
-  if(yy>yq&&yy<pa)ich=smoothstep(0.,1.6,min(yy-yq,pa-yy));
+  if(yy>yq&&yy<pa)ich=smoothstep(0.,1.6+rl*2.2,min(yy-yq,pa-yy));
   if(yy<=yq){float a=ml-34.;if(yy>a)q.y=a+(yy-a)*(ml-a)/(yq-a);}
   else if(yy>=pa){float dl=pa-ml;if(yy<pa+hl)q.y=yy-dl;else if(yy<jo)q.y=ml+hl+(yy-pa-hl)*(jo-ml-hl)/(jo-pa-hl);}
   else q.y=ml;}
  vec2 n=q/992.;vec4 C=texture2D(T,clamp(n,0.,1.));if(n.x<0.||n.x>1.||n.y<0.||n.y>1.)C.a=0.;
- float yl=dot(C.rgb,vec3(.3,.5,.2)),bn=fract(t*.13)*2.6-.8,ln=(n.x*.8+n.y*.5)-bn;C.rgb+=C.rgb*texture2D(K,clamp(n,0.,1.)).r*.75*exp(-ln*ln*70.);
+ float yl=dot(C.rgb,vec3(.3,.5,.2)),bn=fract(t*.13)*2.6-.8,ln=(n.x*.8+n.y*.5)-bn;C.rgb+=C.rgb*texture2D(K,clamp(n,0.,1.)).r*(.75-.6*rl)*exp(-ln*ln*70.);
  float tk=smoothstep(ch+20.,ch+60.,q.y)*max(smoothstep(.45,.9,min(C.g,C.b)-C.r),smoothstep(.3,.6,min(C.r,C.g*1.2)-C.b));C.rgb*=1.+tk*(.15*sin(t*2.-q.y*.02)+vq*1.1);
  C.rgb*=C.a;
  if(ich>0.){float f=(yy-yq)/max(1.,op);vec3 I=mix(vec3(.30,.07,.10),vec3(.17,.03,.06),f);
-  float th=min(oz.z*.2,op*.3),ti=1.-smoothstep(th,th+1.6,yy-yq);I=mix(I,vec3(.97,.94,.95)*(1.-.25*nx*nx),ti*(1.-smoothstep(.62,.86,abs(nx))));
-  vec2 tl=vec2(nx/.72,(pa-yy)/max(1.,op*.42));I=mix(I,vec3(.86,.40,.44),1.-smoothstep(.75,1.,length(tl)));C.rgb=mix(C.rgb,I,ich);}
+  float th=min(oz.z*.2,op*.3),ti=1.-smoothstep(th,th+1.6,yy-yq);I=mix(I,vec3(.10,.03,.035),rl*.75);I=mix(I,mix(vec3(.97,.94,.95)*(1.-.25*nx*nx),vec3(.74,.67,.62)*(1.-.75*nx*nx)*(.72+.28*smoothstep(0.,th,yy-yq)),rl),ti*(1.-smoothstep(.62-.12*rl,.86,abs(nx))));
+  vec2 tl=vec2(nx/.72,(pa-yy)/max(1.,op*.42));I=mix(I,mix(vec3(.86,.40,.44),vec3(.42,.17,.17),rl),(1.-smoothstep(.75-.35*rl,1.,length(tl)))*(1.-.35*rl));C.rgb=mix(C.rgb,I,ich);}
  n=p/992.;float ch2=ns(p*.02)*.5+ns(p*.07)*.3+ns(p*.3)*.2,k=re*1.62-(1.-n.y)*.32-ch2*.18,al=smoothstep(0.,.06,k),qr=al*(1.-smoothstep(.05,.2,k));
  al*=(1.-smoothstep(.74,.97,n.y+.02*sin(n.x*20.+t)))*smoothstep(0.,max(tepa,.001),q.y/992.)*smoothstep(0.,yon,q.x/992.)*smoothstep(0.,yon,1.-q.x/992.);
- C.rgb*=.988+.012*sin(p.y*.9-t*4.);C.rgb+=R0*C.a*(qr*.9+vq*.05);
+ C.rgb*=.988+.012*sin(p.y*.9-t*4.)*(1.-rl);C.rgb+=R0*C.a*(qr*.9+vq*.05*(1.-rl));
  gl_FragColor=C*al;}`,
 PV=`attribute vec3 s;attribute vec2 f;attribute vec3 q;attribute float k;uniform float t,o,m,z,D,S,e2;varying vec4 v;uniform vec3 R0,R1,R2;
 vec3 rx(vec3 a,float w){float c=cos(w),s=sin(w);return vec3(a.x,a.y*c-a.z*s,a.y*s+a.z*c);}vec3 ry(vec3 a,float w){float c=cos(w),s=sin(w);return vec3(a.x*c+a.z*s,a.y,a.z*c-a.x*s);}vec3 rz(vec3 a,float w){float c=cos(w),s=sin(w);return vec3(a.x*c-a.y*s,a.x*s+a.y*c,a.z);}
@@ -103,25 +105,25 @@ function kadr(n){if(!ishla)return;raf=requestAnimationFrame(kadr);const jim=mor=
   let v=ovoz?ovoz():null;const gap=hol==='gapir';if(!v)v=gap?[Math.abs(sin(t*8.7))*(.55+.45*sin(t*2.1+1))*(sin(t*1.15)>-.82?1:0),0]:[.05,0];
   vol+=(v[0]-vol)*(1-Math.exp(-dt/(v[0]>vol?.04:.12)));if(gap)oxGap=n;
   // gap tugagach to'rt soniya qahramon bo'lib tinglab turadi, keyin sharga qaytadi
-  const bor=OT[kim],q=bor&&tur==='odam'&&(gap||n-oxGap<4000)&&hol!=='yoq'?1:0;mor+=(q-mor)*Math.min(1,dt*3);if(Math.abs(q-mor)<.004)mor=q;
+  const bor=OT[kim],q=bor&&(tur==='real'||tur==='odam'&&(gap||n-oxGap<4000))&&hol!=='yoq'?1:0;mor+=(q-mor)*Math.min(1,dt*3);if(Math.abs(q-mor)<.004)mor=q;
   if(t>kipT+.2)kipT=t+(Math.random()<.15?.12:2.4+Math.random()*3.4);if(t>skN){skN=t+.5+Math.random()*1.6;nx=(Math.random()-.5)*2.8;ny=(Math.random()-.5)*1.6}skx+=(nx-skx)*Math.min(1,dt*28);sky+=(ny-sky)*Math.min(1,dt*28);
   // imo-ishoralar: boshini qiyshaytirish, yon qarash, bosh irg'ash, yaqinlashish, ko'z qisish
   const tin=hol==='tingla',oy=hol==='oyla';if(t>imoN&&mor>.8){const L=gap?['qiya','yon','irga','irga','yaqin','qosh',...(kim==='Nova'?['qiya','jilmay','qis']:['jilmay'])]:tin?['qiya','irga','jilmay']:['yon'];imo={n:L[Math.random()*L.length|0],t0:t,d:1.1+Math.random()*1.3,s:Math.random()<.5?-1:1};imoN=t+imo.d+(gap?.3:.9)+Math.random()*(gap?1.4:2.4)}
   const I=imo&&t<imo.t0+imo.d?imo:null,ik=I?sil(0,.25,(t-I.t0)/I.d)*(1-sil(.7,1,(t-I.t0)/I.d)):0,im=n=>I&&I.n===n?ik:0;
   // urg'uli bo'g'inda bosh sal silkinadi
-  if(gap&&v[0]-ovol>.16&&t>kokN){pV+=.9+v[0]*1.1;yV+=(Math.random()-.5)*2.2;tV+=(Math.random()-.5)*.35;kokN=t+.32}ovol+=(v[0]-ovol)*Math.min(1,dt*9);
+  if(gap&&v[0]-ovol>.16&&t>kokN){{const U=ODAM[kim].rl?.4:1;pV+=(.9+v[0]*1.1)*U;yV+=(Math.random()-.5)*2.2*U;tV+=(Math.random()-.5)*.35*U}kokN=t+.32}ovol+=(v[0]-ovol)*Math.min(1,dt*9);
   const nY=sin(t*.71)*.28+sin(t*.43+1)*.3+(gap?sin(t*1.7+2)*.24:0)+mx*.65+im('yon')*I_s(I)*.95+(oy?.55:0),nP=sin(t*.83)*.14+sin(t*.51)*.16+my*.45+(gap?vol*.25:0)+im('irga')*sin((t-(I?I.t0:0))*9)*.75-(oy?.55:0),nT=sin(t*.47)*.022+sin(t*.29+2)*.02+im('qiya')*I_s(I)*.085+im('qis')*.06+nY*.018+(oy?.05:0);
-  const pr=(q,x,V,k,c)=>V+((x-q)*k-V*c)*dt;yV=pr(yaw,nY,yV,38,8.5);pV=pr(pit,nP,pV,46,9);tV=pr(tilt,nT,tV,30,7.5);yaw+=yV*dt;pit+=pV*dt;tilt+=tV*dt;
+  const rl=ODAM[kim].rl?1:0,U=rl?.5:1,pr=(q,x,V,k,c)=>V+((x-q)*k-V*c)*dt;yV=pr(yaw,nY*U,yV,38,8.5);pV=pr(pit,nP*U,pV,46,9);tV=pr(tilt,nT*U*.9,tV,30,7.5);yaw+=yV*dt;pit+=pV*dt;tilt+=tV*dt;
   // soch va yelka boshdan kechikib ergashadi
   lag+=(yaw+tilt*5-oyaw-lag)*Math.min(1,dt*4);oyaw+=(yaw+tilt*5-oyaw)*Math.min(1,dt*3);lagY+=(pit-opit-lagY)*Math.min(1,dt*4);opit+=(pit-opit)*Math.min(1,dt*3);tana+=(yaw*.8+tilt*6-tana)*Math.min(1,dt*2.2);
-  jil+=(Math.max(im('jilmay'),im('qis'),gap?.22:tin&&n-oxGap<2500?.7:.15)-jil)*Math.min(1,dt*5);yaq+=((gap?.02:0)+im('yaqin')*.055+vol*.006*(gap?1:0)-yaq)*Math.min(1,dt*3);
+  jil+=((1-rl*.55)*Math.max(im('jilmay'),im('qis'),gap?.22:tin&&n-oxGap<2500?.7:.15)-jil)*Math.min(1,dt*5);yaq+=((gap?.02:0)+im('yaqin')*.055+vol*.006*(gap?1:0)-yaq)*Math.min(1,dt*3);
   qosh+=((gap?1.2*Math.max(0,sin(t*.9))+vol*1.6:oy?5:0)+im('qosh')*6+im('irga')*1.5-qosh)*Math.min(1,dt*9);
   G.viewport(0,0,px,px);G.clearColor(0,0,0,0);G.clear(G.COLOR_BUFFER_BIT);const C=RANG[kim].map(c=>c.split(',').map(x=>x/255));
   const re=bor?sil(.5,1,mor):0;if(re>0){const A=ODAM[kim],P=PO,ov=(n,a)=>G.uniform2fv(uni(P,n),a.flat());G.useProgram(P.p);G.bindBuffer(G.ARRAY_BUFFER,B0);for(let i=0;i<4;i++)G.disableVertexAttribArray(i);const l=G.getAttribLocation(P.p,'a');G.enableVertexAttribArray(l);G.vertexAttribPointer(l,2,G.FLOAT,false,0,0);
     const m=gap||vol>.12?Math.min(1,Math.max(0,vol*1.25-.07)):0;ogz+=(m-ogz)*(1-Math.exp(-dt/(m>ogz?.035:.06)));eni+=((gap?v[1]*.14*Math.min(1,ogz*2.5):0)-eni)*Math.min(1,dt*14);const kt=(t-kipT)/.2,kk=kt>0&&kt<1?(kt<.35?sil(0,.35,kt):1-sil(.45,1,kt)):0;
     G.activeTexture(G.TEXTURE0);G.bindTexture(G.TEXTURE_2D,bor[0]);G.activeTexture(G.TEXTURE1);G.bindTexture(G.TEXTURE_2D,bor[1]);G.activeTexture(G.TEXTURE0);G.uniform1i(uni(P,'T'),0);G.uniform1i(uni(P,'K'),1);
     ov('U1',A.u1);ov('D1',A.d1);ov('U2',A.u2);ov('D2',A.d2);ov('M',A.m);uf(P,'kp',...A.kip);uf(P,'gz',Math.max(-9,Math.min(9,skx+mx*5-(yaw-mx*.65)*3+im('yon')*I_s(I)*7+(oy?6:0))),Math.max(-3.5,Math.min(3.5,sky+my*2+(oy?-3:0))));uf(P,'oz',...A.o);uf(P,'yu',...A.yuz,0);
-    uf(P,'hd',yaw,pit,tilt,sin(t*1.45));uf(P,'ge',jil,Math.max(-1,Math.min(1,lag)),yaq,Math.max(-1,Math.min(1,lagY)));uf(P,'bd',tana);G.uniform3fv(uni(P,'qs'),[...A.qo[0],A.qo[2][0],...A.qo[1],A.qo[2][1]]);
+    uf(P,'hd',yaw,pit,tilt,sin(t*1.45));uf(P,'ge',jil,Math.max(-1,Math.min(1,lag)),yaq,Math.max(-1,Math.min(1,lagY)));uf(P,'bd',tana);uf(P,'rl',rl);G.uniform3fv(uni(P,'qs'),[...A.qo[0],A.qo[2][0],...A.qo[1],A.qo[2][1]]);
     uf(P,'t',t);uf(P,'o',ogz);uf(P,'en',-eni);{const q=Math.max(kk,.03+.04*sin(t*.7)),w=im('qis');uf(P,'c',q,Math.max(q,w>.35?sil(.35,.8,w):0))};uf(P,'re',re);uf(P,'soch',A.soch);uf(P,'tepa',A.tepa);uf(P,'yon',A.yon);uf(P,'qk',qosh);uf(P,'vq',gap?vol*.8:0);uf(P,'R0',...C[0]);G.drawArrays(G.TRIANGLE_STRIP,0,4)}
   // yadro: halqalar holatga qarab tezlashadi, ustunlar ovoz chastotalariga ergashadi
   faza+=dt*(hol==='oyla'?3.4:gap?1.5:.7);{const sp=v[2];for(let i=0;i<32;i++){const w=sp?sp[i]/255:vol*(.45+.55*Math.abs(sin(i*1.7+t*7)*sin(i*.6-t*4.3))),q=Math.max(.03+.03*sin(t*1.6+i*.5),Math.min(1,w*(1+i*.018)));SPK[i]+=(q-SPK[i])*Math.min(1,dt*(q>SPK[i]?30:9));BA[i]=SPK[i]*255}}
@@ -133,7 +135,7 @@ function kadr(n){if(!ishla)return;raf=requestAnimationFrame(kadr);const jim=mor=
 addEventListener('pointermove',e=>{if(!ishla)return;const b=el.getBoundingClientRect();mx=Math.max(-1,Math.min(1,(e.clientX-b.left-b.width/2)/innerWidth*1.6));my=Math.max(-1,Math.min(1,(e.clientY-b.top-b.height*.4)/innerHeight*1.6))},{passive:true});
 root.Qiyofa={
   // f: hozirgi ovoz kuchi va og'iz enini qaytaradi: [0..1, -1..1]; null bo'lsa taxminiy harakat
-  och(k,f,x){tur=x==='odam'?'odam':'yadro';try{if(!el){qur();cv.addEventListener('webglcontextlost',e=>{e.preventDefault();OT={};yuk={}});cv.addEventListener('webglcontextrestored',()=>{gl();if(tur==='odam')yukla(kim)})}}catch(e){console.warn('qiyofa',e);if(el)el.remove();el=null;return false}
-    if(kim!==k||!ishla){mor=0;oxGap=-9999}kim=k;ovoz=f;el.style.setProperty('--qr',RANG[k][0]);if(tur==='odam')yukla(k);el.classList.toggle('yd',tur!=='odam');if(!ishla){ishla=true;hol='oyla';songi=0;raf=requestAnimationFrame(kadr)}el.classList.add('on');return true},
+  och(k,f,x){tur=x==='odam'||x==='real'&&k==='Nova'?x:'yadro';if(tur==='real')k='NovaReal';try{if(!el){qur();cv.addEventListener('webglcontextlost',e=>{e.preventDefault();OT={};yuk={}});cv.addEventListener('webglcontextrestored',()=>{gl();if(tur!=='yadro')yukla(kim)})}}catch(e){console.warn('qiyofa',e);if(el)el.remove();el=null;return false}
+    if(kim!==k||!ishla){mor=0;oxGap=-9999}kim=k;ovoz=f;el.style.setProperty('--qr',RANG[k][0]);if(tur!=='yadro')yukla(k);el.classList.toggle('yd',tur==='yadro');if(!ishla){ishla=true;hol='oyla';songi=0;raf=requestAnimationFrame(kadr)}el.classList.add('on');return true},
   holat(h){hol=h},yop(){if(!ishla)return;ishla=false;cancelAnimationFrame(raf);el.classList.remove('on')},ochiq:()=>ishla,sinov:(n)=>{if(n){imo={n,t0:t,d:4,s:1};imoN=t+5}return{yaw,pit,tilt,lag,jil,mor,ogz,vol,hol,eni}}};
 })(window);
