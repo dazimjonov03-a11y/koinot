@@ -29,7 +29,7 @@ root.tarjimonUla=S=>{if(!S||!S.qoida||!root.jonliBoshla)return;const d=document,
   function boshla(){const kalit=xot('jvGemini');if(!kalit){ayt("Avval yordamchi oynasida ⋯ ichiga Gemini kalitini ulang.");return}toxta();oxir={};const T=TIL[til],mq=$('tjM').value.trim();bosh=til+'|'+mq;let men=null;
     const qoida=S.qoida.replace(/\{TIL\}/g,T[1]).replace(/\{TILDA\}/g,T[2]).replace(/\{MAQSAD\}/g,()=>mq||"aytilmagan, gapdan o'zing tushun");
     const H={ULANYAPMAN:'Ulanyapman',ESHITYAPMAN:'Eshityapman',GAPIRYAPMAN:'Tarjima qilyapman',QARAYAPMAN:"O'ylayapman",'QAYTA ULANYAPMAN':'Qayta ulanyapman'};
-    men=jon=root.jonliBoshla({kalit,model:xot('jvModel5')||'1',tilsiz:true,ovoz:S.ovoz||'Sulafat',tillar:['uz',T[3]],pauza:800,sukut:300000,qoida,lugat:[],asboblar:ASBOB,salom:'',chaqir:async(n,a)=>{if(n==='maslahat'){if(jon===men)maslahat(a.matn);return{natija:"Ekranda ko'rsatildi. Ovoz chiqarib aytma, jim tur."}}return{xato:"Bunday asbob yo'q"}},
+    men=jon=root.jonliBoshla({kalit,model:xot('jvModel5')||'1',tilsiz:true,ovoz:S.ovoz||'Sulafat',tillar:['uz',T[3]],pauza:1300,sukut:300000,qoida,lugat:[],asboblar:ASBOB,salom:'',chaqir:async(n,a)=>{if(n==='maslahat'){if(jon===men)maslahat(a.matn);return{natija:"Ekranda ko'rsatildi. Ovoz chiqarib aytma, jim tur."}}return{xato:"Bunday asbob yo'q"}},
       holat:h=>{if(jon===men||!men)ayt(H[h.split(' · ')[0]]||'')},matn:(k,t,y)=>{if(jon===men)qator(k,t,y)},toxtaymi:()=>P.classList.contains('hide'),tayyor:()=>{const N=navbat;navbat=[];N.forEach(t=>men.matn(t))},
       tugadi:x=>{if(jon!==men)return;jon=null;cancelAnimationFrame(raf);$('tjG').style.removeProperty('--k');belgi();ayt(x.xabar||"Suhbat to'xtadi.")}});belgi();jonla()}
   const yop=()=>{toxta();P.classList.add('hide');b.focus()};
