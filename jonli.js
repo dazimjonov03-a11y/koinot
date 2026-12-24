@@ -51,7 +51,7 @@ root.jonliBoshla=o=>{const YOL=o.sinxron?SYOL:HAMMA.slice(BOSHI[o.model]||0),ESL
       if(j.toolCall){o.holat('QARAYAPMAN');asbob(j.toolCall)}
       const c=j.serverContent;if(!c)return;if(c.interrupted){if(MAN.length&&oq.a){const A=[Math.max(0,jamiA-Math.max(0,uch-outA.currentTime)),jamiA];if(A[0]<1.2&&A[1]>1.5)ovozi('bolindi')}jim();oq={t:0,a:0,x:0};uY=sY=aY=true;eshit()}
       if(c.inputTranscription)matn('siz',c.inputTranscription.text);if(c.outputTranscription)oq.t++,matn('u',c.outputTranscription.text);
-      if(o.sinxron&&(c.inputTranscription||c.outputTranscription)){qayta=0;oxFaol=performance.now()}if(c.modelTurn&&!o.jim)(c.modelTurn.parts||[]).forEach(p=>{if(p.inlineData&&/audio/.test(p.inlineData.mimeType||'audio'))chal(p.inlineData.data)});
+      if(o.sinxron&&(c.inputTranscription||c.outputTranscription)){qayta=0;oxFaol=performance.now()}if(c.modelTurn&&!o.jim)(c.modelTurn.parts||[]).forEach(p=>{if(p.inlineData&&/audio/.test(p.inlineData.mimeType||'audio'))o.yig?o.yig(p.inlineData.data):chal(p.inlineData.data)});
       if(c.turnComplete){if(oq.t&&!oq.a)ovozi('kelmadi');oq={t:0,a:0,x:0};uY=sY=aY=true;oxFaol=performance.now();qayta=0;if(xayr&&!MAN.length)tugat('tamom');else if(MAN.length)gapT=true;else if(o.bosh)o.bosh()}}).catch(e=>console.error('jonli',e))}}
   (async()=>{o.holat('ULANYAPMAN');try{outA=new AudioContext({sampleRate:24000});tahlil=outA.createAnalyser();tahlil.fftSize=512;tahlil.smoothingTimeConstant=.3;tahlil.connect(outA.destination);W=new Float32Array(512);F=new Uint8Array(256);outA.resume();const boshla=()=>{const e=(xot(ESLAT)||'').split('|'),b=e[1]===BUGUN?+e[0]||0:0;ula(b<YOL.length?b:0)};
     // faqat o'qiydigan ulanish: mikrofon ochilmaydi
