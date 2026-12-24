@@ -29,7 +29,7 @@ root.jonliBoshla=o=>{const YOL=o.sinxron?SYOL:HAMMA.slice(BOSHI[o.model]||0),ESL
   function tugat(turi,xabar){if(!tirik)return;tirik=false;clearTimeout(yT);document.removeEventListener('visibilitychange',korin);const w=ws;ws=null;if(w)try{w.close()}catch(e){}jim();if(mic)mic.getTracks().forEach(t=>t.stop());[inA,outA].forEach(a=>{if(a)a.close().catch(()=>{})});o.tugadi({turi,xabar:xabar||'',boshlangan:bir})}
   const korin=()=>{clearTimeout(yT);if(document.hidden)yT=setTimeout(()=>tugat('jim','Sahifa yarim daqiqa yopiq turdi, suhbat to\'xtatildi.'),30000)};document.addEventListener('visibilitychange',korin);
   function chal(d){const s=atob(d),n=s.length>>1;if(!n)return;const f=new Float32Array(n);for(let i=0;i<n;i++){let v=s.charCodeAt(2*i)|s.charCodeAt(2*i+1)<<8;if(v>32767)v-=65536;f[i]=v/32768}
-    const b=outA.createBuffer(1,n,24000);b.copyToChannel(f,0);const q=outA.createBufferSource();q.buffer=b;q.connect(tahlil||outA.destination);uch=Math.max(uch,outA.currentTime+.05);q.start(uch);uch+=b.duration;if(aY){aY=false;jamiA=0}jamiA+=b.duration;MAN.push(q);
+    const b=outA.createBuffer(1,n,24000);b.copyToChannel(f,0);const q=outA.createBufferSource();q.buffer=b;q.connect(tahlil||outA.destination);uch=Math.max(uch,outA.currentTime+.05);const tz=o.sinxron&&uch-outA.currentTime>3?1.1:1;q.playbackRate.value=tz;q.start(uch);uch+=b.duration/tz;if(aY){aY=false;jamiA=0}jamiA+=b.duration;MAN.push(q);
     q.onended=()=>{MAN=MAN.filter(z=>z!==q);if(!tirik||MAN.length)return;if(xayr)tugat('tamom');else if(yoq)eshit()};
     if(kut){kut=false;const ms=performance.now()-oxGap;if(ms<20000)tez=' · '+(ms/1000).toFixed(1).replace('.',',')+' s'}o.holat('GAPIRYAPMAN')}
   const yubor=x=>{if(ws&&yoq&&ws.readyState===1)ws.send(JSON.stringify(x))};
@@ -61,5 +61,5 @@ root.jonliBoshla=o=>{const YOL=o.sinxron?SYOL:HAMMA.slice(BOSHI[o.model]||0),ESL
   const kuch=()=>{if(!tahlil||!MAN.length)return[Math.min(.7,mikK*5),0,null];tahlil.getFloatTimeDomainData(W);let r=0;for(const v of W)r+=v*v;tahlil.getByteFrequencyData(F);let a=0,b=0;for(let i=5;i<19;i++)a+=F[i]/14;for(let i=38;i<75;i++)b+=F[i]/37;for(let i=0;i<32;i++){const x=2+(i*i*.075+i*.6|0);B[i]=Math.max(0,(F[x]+F[x+1]+F[x+2])/3-60)*1.45}return[Math.min(1,Math.sqrt(r/512)*5.5),Math.max(-1,Math.min(1,(b/(a+1)-.55)*2.6)),B]};
   // subtitr ovoz bilan birga yurishi uchun: shu gapning [aytilgan, jami] soniyasi; ovoz tugagan bo'lsa null
   const aytildi=()=>outA&&MAN.length?[Math.max(0,jamiA-Math.max(0,uch-outA.currentTime)),jamiA]:null;
-  return{aytildi,kuch,toxta:()=>tugat('ozim'),matn:t=>{jim();uY=sY=aY=true;kut=true;oxGap=oxFaol=performance.now();yubor({realtimeInput:{text:t}})}}};
+  return{aytildi,kuch,tovush:x=>{o.jim=!x;if(!x)jim()},toxta:()=>tugat('ozim'),matn:t=>{jim();uY=sY=aY=true;kut=true;oxGap=oxFaol=performance.now();yubor({realtimeInput:{text:t}})}}};
 })(window);
