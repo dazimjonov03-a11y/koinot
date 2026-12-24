@@ -15,6 +15,12 @@ function sozla(o,y,tutqich){const F=o.asboblar.map(a=>y.e?a:{...a,behavior:'BLOC
   inputAudioTranscription:y.f?{languageCodes:['uz'],customVocabulary:o.lugat}:{},outputAudioTranscription:{},realtimeInputConfig:{automaticActivityDetection:{silenceDurationMs:500}},
   ...(y.f?{sessionResumption:tutqich?{handle:tutqich}:{},contextWindowCompression:{slidingWindow:{}}}:{})}}}
 // o: kalit, ovoz, qoida, lugat, asboblar, salom, chaqir(nom,args), holat(t), matn(kim,qoshimcha,yangi), tayyor(), tugadi({turi,xabar})
+// zaxira internet qidiruvi: ovozi eshittirilmaydigan alohida qisqa ulanish, Google qidiruvi yoqilgan. Javob matni va manbalari olinadi
+root.jonliQidir=(kalit,savol)=>{const bir=m=>new Promise((ha,yoq)=>{const w=new WebSocket(MANZIL+encodeURIComponent(kalit));let t='',W=[],nav=Promise.resolve(),b=false;const son=(x,e)=>{if(b)return;b=true;clearTimeout(tm);try{w.close()}catch(q){}e?yoq(e):ha(x)},tm=setTimeout(()=>son(0,new Error(m+': vaqt')),25000);
+    w.onopen=()=>w.send(JSON.stringify({setup:{model:'models/'+m,generationConfig:{responseModalities:['AUDIO']},systemInstruction:{parts:[{text:"Har savolda avval Google qidiruvidan foydalan. Faqat topilgan ma'lumotni ayt, sanasi bilan. Topilmasa, shuni ayt."}]},tools:[{googleSearch:{}}],outputAudioTranscription:{}}}));
+    w.onclose=e=>son(0,new Error(`${m}: ${e.code} ${String(e.reason||'').slice(0,90)}`));
+    w.onmessage=ev=>{nav=nav.then(async()=>{const j=JSON.parse(typeof ev.data==='string'?ev.data:await ev.data.text());if(j.setupComplete){w.send(JSON.stringify({realtimeInput:{text:savol}}));return}const c=j.serverContent;if(!c)return;if(c.outputTranscription)t+=c.outputTranscription.text||'';const g=c.groundingMetadata;if(g)W=W.concat((g.groundingChunks||[]).map(x=>x.web).filter(Boolean));if(c.turnComplete)t.trim()?son({t:t.trim(),W}):son(0,new Error(m+': bo\'sh'))}).catch(()=>{})}});
+  return bir('gemini-3.8-live').catch(a=>bir('gemini-live-1').catch(b=>{throw new Error(a.message+'; '+b.message)}))};
 root.jonliBoshla=o=>{const YOL=HAMMA.slice(BOSHI[o.model]||0),ESLAT='jvYol5'+(o.model||'1')+(o.kutub?'k':''),BUGUN=new Date().toDateString();let tirik=true,ws=null,mic=null,inA=null,outA=null,uch=0,MAN=[],yoq=false,bir=false,oxFaol=0,oxGap=0,kut=false,kimdan='',tutqich='',qayta=0,xayr=false,tez='',yT=0,oxTek=0;
   const eshit=()=>o.holat('ESHITYAPMAN'+tez);
   const jim=()=>{MAN.forEach(s=>{try{s.stop()}catch(e){}});MAN=[];uch=0};
