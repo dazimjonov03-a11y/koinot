@@ -1,7 +1,7 @@
 /* Nova va Mirrixning ko'rinishi: jim turganda nurli shar, gapirganda chizilgan qahramon.
    Rasm bitta, og'iz, qovoq, qorachiq, qosh, bosh va soch shaderda siljitiladi. Rasmlar original, shu sayt uchun chizilgan. */
 (root=>{'use strict';
-const I_s=I=>I?I.s:1,sil=(a,b,v)=>{v=Math.max(0,Math.min(1,(v-a)/(b-a)));return v*v*(3-2*v)},sin=Math.sin,BOY=2.7,VER='?v=1';
+const I_s=I=>I?I.s:1,sil=(a,b,v)=>{v=Math.max(0,Math.min(1,(v-a)/(b-a)));return v*v*(3-2*v)},sin=Math.sin,BOY=2.7,VER='?v=2';
 const RANG={Nova:['95,227,255','190,150,255','255,130,205'],Mirrix:['90,150,255','130,200,255','255,205,120']};RANG.NovaReal=RANG.NovaNur=RANG.Nova;
 // nuqtalar rasm pikselida (992x992): ustki va pastki qovoq, og'iz chizig'i, og'iz markazi, yuz markazi va iyak
 const ODAM={Nova:{u1:[[368,352],[384,342],[400,336],[416,334],[432,338],[445,348],[457,363]],d1:[[368,352],[382,364],[396,372],[411,376],[426,374],[441,370],[457,363]],u2:[[539,363],[550,350],[563,340],[579,335],[596,336],[609,343],[622,354]],d2:[[539,363],[554,370],[571,375],[588,375],[602,371],[613,364],[622,354]],
@@ -45,7 +45,7 @@ void main(){vec2 q=p;float cx=yu.x,cy=yu.y,ch=yu.z;
  float tk=smoothstep(ch+20.,ch+60.,q.y)*max(smoothstep(.45,.9,min(C.g,C.b)-C.r),smoothstep(.3,.6,min(C.r,C.g*1.2)-C.b));C.rgb*=1.+tk*(.15*sin(t*2.-q.y*.02)+vq*1.1);
  if(nr>.5){float iz=n.y*9.+n.x*2.5+ns(n*7.)*2.2,ti=.95+1.05*pow(.5+.5*sin(iz-t*2.1),4.)+vq*1.5*pow(.5+.5*sin(iz*1.7-t*7.),2.);C.rgb*=ti;float ku=max(0.,-ka),iq=max(0.,ka);C.rgb=mix(C.rgb,vec3(dot(C.rgb,vec3(.3,.4,.3)))*vec3(.45,.72,1.25),ku*.75);C.rgb=mix(C.rgb,C.rgb*vec3(1.12,1.02,.72)+vec3(.05,.02,0.),iq*.55);C.rgb+=vec3(1.,.72,.28)*zo*.35*(.5+.5*sin(t*2.6))*C.rgb.g;}
  C.rgb*=C.a;
- if(ich>0.&&nr>.5)C*=1.-ich;if(ich>0.&&nr<.5){float f=(yy-yq)/max(1.,op);vec3 I=mix(vec3(.30,.07,.10),vec3(.17,.03,.06),f);
+ if(ich>0.&&nr>.5)C.rgb*=1.-ich;if(ich>0.&&nr<.5){float f=(yy-yq)/max(1.,op);vec3 I=mix(vec3(.30,.07,.10),vec3(.17,.03,.06),f);
   float th=min(oz.z*.2,op*.3),ti=1.-smoothstep(th,th+1.6,yy-yq);I=mix(I,vec3(.10,.03,.035),rl*.75);I=mix(I,mix(vec3(.97,.94,.95)*(1.-.25*nx*nx),vec3(.74,.67,.62)*(1.-.75*nx*nx)*(.72+.28*smoothstep(0.,th,yy-yq)),rl),ti*(1.-smoothstep(.62-.12*rl,.86,abs(nx))));
   vec2 tl=vec2(nx/.72,(pa-yy)/max(1.,op*.42));I=mix(I,mix(vec3(.86,.40,.44),vec3(.42,.17,.17),rl),(1.-smoothstep(.75-.35*rl,1.,length(tl)))*(1.-.35*rl));C.rgb=mix(C.rgb,I,ich);}
  n=p/992.;float ch2=ns(p*.02)*.5+ns(p*.07)*.3+ns(p*.3)*.2,k=re*1.62-(1.-n.y)*.32-ch2*.18,al=smoothstep(0.,.06,k),qr=al*(1.-smoothstep(.05,.2,k));

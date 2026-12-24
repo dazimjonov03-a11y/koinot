@@ -421,9 +421,9 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
-<script src="qiyofa.js?v=7"></script>
+<script src="qiyofa.js?v=8"></script>
 <script src="jonli.js?v=11"></script>
-<script src="yordamchi.js?v=45"></script>
+<script src="yordamchi.js?v=46"></script>
 <script>
 const VER='2.1.6';
 try{fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER&&sessionStorage.getItem('kv')!==m[1]){sessionStorage.setItem('kv',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}catch(e){}
@@ -1422,7 +1422,7 @@ function frame(now){
   for(const l of LB){
     const on=l.lv(st)&&!fl;l.obj.getWorldPosition(v3);v3.project(C);
     const vis=on&&v3.z<1;l.el.classList.toggle('hide',!vis);
-    if(l.side!=null){if(vis){let px=(v3.x*.5+.5)*W,py=(-v3.y*.5+.5)*H,w=l.el.offsetWidth,h=l.el.offsetHeight,sg=px>W-300?-1:1,tx=Math.max(w/2+10,Math.min(W-w/2-10,px+sg*(MOB?70:l.side===2?270:150))),ty=Math.max((MOB?64:90)+h/2,py-(MOB?70:l.side===2?30:130));for(let pass=0;pass<3;pass++)for(const q of PLC){if(Math.abs(tx-q.x)<(w+q.w)/2+6&&Math.abs(ty-q.y)<(h+q.h)/2+6)ty=q.y+(h+q.h)/2+6}PLC.push({x:tx,y:ty,w,h});l.el.style.transform=`translate(${tx}px,${ty}px) translate(-50%,-50%)`;const ex=tx-sg*w/2,ey=ty+h/2-6;gl+=`<line x1="${px}" y1="${py}" x2="${ex}" y2="${ey}" stroke="${G[l.side].css}"/><circle cx="${px}" cy="${py}" r="3.5" fill="${G[l.side].css}"/><circle cx="${px}" cy="${py}" r="9" fill="none" stroke="${G[l.side].css}" opacity=".5"/>`}continue}
+    if(l.side!=null){if(vis){let px=(v3.x*.5+.5)*W,py=(-v3.y*.5+.5)*H,w=l.el.offsetWidth,h=l.el.offsetHeight,sg=px>W-300?-1:1,tx=Math.max(w/2+10,Math.min(W-w/2-10,px+sg*(MOB?70:l.side===2?270:150))),ty=Math.max((MOB?64:90)+h/2,py-(MOB?70:l.side===2?30:130));for(let pass=0;pass<3;pass++)for(const q of PLC){if(Math.abs(tx-q.x)<(w+q.w)/2+6&&Math.abs(ty-q.y)<(h+q.h)/2+6)ty=q.y+(h+q.h)/2+6}PLC.push({x:tx,y:ty,w,h});l.el.style.transform=`translate(${tx}px,${ty}px) translate(-50%,-50%)`;const ex=tx-sg*w/2,ey=ty+h/2-6;if(!l.el.classList.contains('qb'))gl+=`<line x1="${px}" y1="${py}" x2="${ex}" y2="${ey}" stroke="${G[l.side].css}"/><circle cx="${px}" cy="${py}" r="3.5" fill="${G[l.side].css}"/><circle cx="${px}" cy="${py}" r="9" fill="none" stroke="${G[l.side].css}" opacity=".5"/>`}continue}
     if(vis&&l.sun)PLC.push({x:(v3.x*.5+.5)*W,y:(-v3.y*.5+.5)*H+l.dy*.6,w:130,h:l.dy*2+30});
     if(vis){const off=l.it?l.dy*.4+Math.min(160,l.it.sz*H*.96/Math.max(1,C.position.distanceTo(l.obj.getWorldPosition(v4)))):l.dy;l.el.style.transform=`translate(${(v3.x*.5+.5)*W}px,${(-v3.y*.5+.5)*H+off}px) translate(-50%,${l.it?'0':'-50%'})`}
   }
