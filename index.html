@@ -424,8 +424,9 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 <script src="kutub/ShaderPass.js"></script>
 <script src="kutub/UnrealBloomPass.js"></script>
 <script src="qiyofa.js?v=8"></script>
-<script src="jonli.js?v=11"></script>
-<script src="yordamchi.js?v=48"></script>
+<script src="jonli.js?v=12"></script>
+<script src="yordamchi.js?v=49"></script>
+<script src="tarjimon.js?v=1"></script>
 <script>
 const VER='2.1.6';
 try{fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER&&sessionStorage.getItem('kv')!==m[1]){sessionStorage.setItem('kv',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}catch(e){}
@@ -1448,6 +1449,7 @@ let CO=-1;
 resize();crumbs();fly(V(),0);
 requestAnimationFrame(t=>{prev=t;frame(t)});
 try{window.yordamchiUla&&yordamchiUla({G,D,USD,totSom,fmt,usd,num,goU,goG,goP,goT,goV,goH,holat:()=>st.lv,joyi:()=>st.lv==='p'||st.lv==='d'?st.g+','+st.k:''})}catch(e){console.error('Yordamchi',e)}
+try{window.tarjimonUla&&tarjimonUla(D.tarjimon)}catch(e){console.error('Tarjimon',e)}
 setTimeout(yuzlar,RM?0:1100);
 setTimeout(()=>{$('boot').classList.add('off');scramble($('uTot'),fmt(totSom),1400)},RM?0:900);
 }

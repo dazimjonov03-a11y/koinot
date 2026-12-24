@@ -12,7 +12,7 @@ function b64(b){let s='';const u=new Uint8Array(b);for(let i=0;i<u.length;i+=819
 function sozla(o,y,tutqich){const F=o.asboblar.map(a=>y.e?a:{...a,behavior:'BLOCKING'});return{setup:{model:'models/'+y.m,
   generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:y.v&&o.kutub?{voice:o.kutub}:{prebuiltVoiceConfig:{voiceName:y.k&&o.kutub||o.ovoz}},...(y.t&&!o.tilsiz?{languageCode:'uz-UZ'}:{})}},
   systemInstruction:{parts:[{text:typeof o.qoida==='function'?o.qoida():o.qoida}]},tools:[{functionDeclarations:F}],
-  inputAudioTranscription:y.f?{languageCodes:['uz'],customVocabulary:o.lugat}:{},outputAudioTranscription:{},realtimeInputConfig:{automaticActivityDetection:{silenceDurationMs:500}},
+  inputAudioTranscription:y.f?{languageCodes:o.tillar||['uz'],...(o.lugat.length?{customVocabulary:o.lugat}:{})}:{},outputAudioTranscription:{},realtimeInputConfig:{automaticActivityDetection:{silenceDurationMs:o.pauza||500}},
   ...(y.f?{sessionResumption:tutqich?{handle:tutqich}:{},contextWindowCompression:{slidingWindow:{}}}:{})}}}
 // o: kalit, ovoz, qoida, lugat, asboblar, salom, chaqir(nom,args), holat(t), matn(kim,qoshimcha,yangi), tayyor(), tugadi({turi,xabar})
 // zaxira internet qidiruvi: ovozi eshittirilmaydigan alohida qisqa ulanish, Google qidiruvi yoqilgan. Javob matni va manbalari olinadi
@@ -21,7 +21,7 @@ root.jonliQidir=(kalit,savol)=>{const bir=m=>new Promise((ha,yoq)=>{const w=new 
     w.onclose=e=>son(0,new Error(`${m}: ${e.code} ${String(e.reason||'').slice(0,90)}`));
     w.onmessage=ev=>{nav=nav.then(async()=>{const j=JSON.parse(typeof ev.data==='string'?ev.data:await ev.data.text());if(j.setupComplete){w.send(JSON.stringify({realtimeInput:{text:savol}}));return}const c=j.serverContent;if(!c)return;if(c.outputTranscription)t+=c.outputTranscription.text||'';const g=c.groundingMetadata;if(g)W=W.concat((g.groundingChunks||[]).map(x=>x.web).filter(Boolean));if(c.turnComplete)t.trim()?son({t:t.trim(),W}):son(0,new Error(m+': bo\'sh'))}).catch(()=>{})}});
   return bir('gemini-3.8-live').catch(a=>bir('gemini-live-1').catch(b=>{throw new Error(a.message+'; '+b.message)}))};
-root.jonliBoshla=o=>{const YOL=HAMMA.slice(BOSHI[o.model]||0),ESLAT='jvYol5'+(o.model||'1')+(o.kutub?'k':''),BUGUN=new Date().toDateString();let tirik=true,ws=null,mic=null,inA=null,outA=null,uch=0,MAN=[],yoq=false,bir=false,oxFaol=0,oxGap=0,kut=false,jamiA=0,uY=true,sY=true,aY=true,tutqich='',qayta=0,xayr=false,tez='',yT=0,oxTek=0,tahlil=null,mikK=0,W=null,F=null,B=new Float32Array(32);
+root.jonliBoshla=o=>{const YOL=HAMMA.slice(BOSHI[o.model]||0),ESLAT='jvYol5'+(o.model||'1')+(o.kutub?'k':'')+(o.tillar?'t':''),BUGUN=new Date().toDateString();let tirik=true,ws=null,mic=null,inA=null,outA=null,uch=0,MAN=[],yoq=false,bir=false,oxFaol=0,oxGap=0,kut=false,jamiA=0,uY=true,sY=true,aY=true,tutqich='',qayta=0,xayr=false,tez='',yT=0,oxTek=0,tahlil=null,mikK=0,W=null,F=null,B=new Float32Array(32);
   const eshit=()=>o.holat('ESHITYAPMAN'+tez);
   const jim=()=>{MAN.forEach(s=>{try{s.stop()}catch(e){}});MAN=[];uch=0};
   function tugat(turi,xabar){if(!tirik)return;tirik=false;clearTimeout(yT);document.removeEventListener('visibilitychange',korin);const w=ws;ws=null;if(w)try{w.close()}catch(e){}jim();if(mic)mic.getTracks().forEach(t=>t.stop());[inA,outA].forEach(a=>{if(a)a.close().catch(()=>{})});o.tugadi({turi,xabar:xabar||'',boshlangan:bir})}
@@ -53,7 +53,7 @@ root.jonliBoshla=o=>{const YOL=HAMMA.slice(BOSHI[o.model]||0),ESLAT='jvYol5'+(o.
     inA=new AudioContext({sampleRate:16000});await inA.resume();const u=URL.createObjectURL(new Blob([ISHCHI],{type:'text/javascript'}));await inA.audioWorklet.addModule(u);URL.revokeObjectURL(u);if(!tirik)return;
     const q=inA.createMediaStreamSource(mic),m=new AudioWorkletNode(inA,'m');q.connect(m);m.connect(inA.destination);
     m.port.onmessage=e=>{if(!tirik)return;let r=0;for(const v of e.data)r+=v*v;r=Math.sqrt(r/1024)/32768;mikK=r;const n=performance.now();if(r>.02&&!MAN.length){oxGap=n;kut=true;oxFaol=n}if(MAN.length)oxFaol=n;yubor({realtimeInput:{audio:{data:b64(e.data.buffer),mimeType:'audio/pcm;rate=16000'}}});
-      if(n-oxTek>1000){oxTek=n;if(o.toxtaymi&&o.toxtaymi()){tugat('jim');return}if(yoq&&n-oxFaol>90000)tugat('jim','Jim qoldingiz, suhbat tugadi.')}};
+      if(n-oxTek>1000){oxTek=n;if(o.toxtaymi&&o.toxtaymi()){tugat('jim');return}if(yoq&&n-oxFaol>(o.sukut||90000))tugat('jim','Jim qoldingiz, suhbat tugadi.')}};
     const e=(xot(ESLAT)||'').split('|'),b=e[1]===BUGUN?+e[0]||0:0;ula(b<YOL.length?b:0)}catch(e){tugat('mikrofon',e.name==='NotAllowedError'?'Mikrofonga ruxsat berilmagan. Manzil qatoridagi belgidan ruxsat bering.':e.name==='NotFoundError'?'Mikrofon topilmadi.':'Xato: '+e.message)}})();
   // qahramonning og'zi uchun: [ovoz kuchi 0..1, og'iz eni -1..1]; u jim bo'lsa, mikrofondagi ovoz kuchi
   const kuch=()=>{if(!tahlil||!MAN.length)return[Math.min(.7,mikK*5),0,null];tahlil.getFloatTimeDomainData(W);let r=0;for(const v of W)r+=v*v;tahlil.getByteFrequencyData(F);let a=0,b=0;for(let i=5;i<19;i++)a+=F[i]/14;for(let i=38;i<75;i++)b+=F[i]/37;for(let i=0;i<32;i++){const x=2+(i*i*.075+i*.6|0);B[i]=Math.max(0,(F[x]+F[x+1]+F[x+2])/3-60)*1.45}return[Math.min(1,Math.sqrt(r/512)*5.5),Math.max(-1,Math.min(1,(b/(a+1)-.55)*2.6)),B]};
