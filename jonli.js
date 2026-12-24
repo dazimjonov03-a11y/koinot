@@ -9,7 +9,7 @@ const xot=(k,v)=>{try{return v===undefined?localStorage.getItem(k):v===null?loca
 function b64(b){let s='';const u=new Uint8Array(b);for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)}
 function sozla(o,y,tutqich){const F=o.asboblar.map(a=>y.e?a:{...a,behavior:'BLOCKING'});return{setup:{model:'models/'+y.m,
   generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:o.ovoz}}}},
-  systemInstruction:{parts:[{text:o.qoida}]},tools:[{functionDeclarations:F}],
+  systemInstruction:{parts:[{text:typeof o.qoida==='function'?o.qoida():o.qoida}]},tools:[{functionDeclarations:F}],
   inputAudioTranscription:y.f?{languageCodes:['uz'],customVocabulary:o.lugat}:{},outputAudioTranscription:{},realtimeInputConfig:{automaticActivityDetection:{silenceDurationMs:500}},
   ...(y.f?{sessionResumption:tutqich?{handle:tutqich}:{},contextWindowCompression:{slidingWindow:{}}}:{})}}}
 // o: kalit, ovoz, qoida, lugat, asboblar, salom, chaqir(nom,args), holat(t), matn(kim,qoshimcha,yangi), tayyor(), tugadi({turi,xabar})
