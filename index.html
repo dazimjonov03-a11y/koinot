@@ -148,7 +148,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 <h2 id="pTick">UZNF</h2>
 <div id="pName" class="pname" data-dec></div>
 <div class="tot"><span id="pVal" data-scr></span> <em id="pCur"></em></div>
-<div class="up" id="pUp"></div>
+<div class="up" id="pUp"></div><button id="paBtn" class="hide" type="button">PASPORT</button>
 <div class="gauges" id="pGauge"></div>
 <div class="code" id="pCode"></div>
 <div id="pSpark" class="pspark"></div>
@@ -214,6 +214,14 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 @media (max-width:700px){#tmP{left:8px;right:8px;bottom:8px;padding:10px 12px}.tmd b{font-size:18px}.tms{gap:4px 14px}.tms b{font-size:15px}.tms div{font-size:12px}#tmG{height:46px}.tmb{font-size:13px;gap:6px 8px}.tmb input{width:122px;font-size:13px}.tmc{margin-left:0}.tmb .kk{display:none}.tmb button{padding:0 9px;font-size:11px}#tmX{font-size:13px}#tmE{top:66px;font-size:14px;width:calc(100% - 24px)}#tmBtn{min-height:38px;margin-top:6px}}
 </style>
 
+<section id="psp" class="hide" role="dialog" aria-modal="true" aria-labelledby="psT"><div class="dhead"><div class="dtitle"><small>KOINOT // PASPORT</small><h2 id="psT"></h2><div class="pname" id="psD"></div></div><button id="psX" type="button">YOPISH</button></div><div id="psB"></div></section>
+<style>#psp{overflow-y:auto;overscroll-behavior:contain;position:fixed;z-index:31;left:50%;transform:translateX(-50%);width:min(860px,calc(100% - 32px));top:78px;bottom:16px;padding:20px 22px;background:rgba(4,10,22,.98);border:1px solid var(--c);--hc:var(--c);color:var(--ink)}
+#psp .dhead{flex-wrap:nowrap;align-items:flex-start}#psX{flex:none;min-height:42px;padding:0 14px;background:rgba(58,216,255,.08);border:1px solid rgba(58,216,255,.45);color:var(--c);font:600 12px Orbitron,sans-serif}
+#psp.hide,#paBtn.hide{display:none!important}
+#paBtn{margin-top:8px;width:100%;min-height:42px;background:rgba(69,240,168,.08);border:1px solid rgba(69,240,168,.5);color:#45f0a8;font:600 12px Orbitron,sans-serif;letter-spacing:.2em}
+#psB{font-size:17px;line-height:1.4}#psB h3{margin:20px 0 6px;font:600 13px Orbitron,sans-serif;color:var(--c)}#psB p{margin:0 0 6px}#psB .xl{margin:14px 0 0;padding:12px 14px;background:rgba(58,216,255,.07);font-size:19px;font-weight:600;color:#f4fbff}
+#psB dl{margin:0}#psB dl div{display:grid;grid-template-columns:220px 1fr;gap:2px 16px;padding:8px 0;border-bottom:1px solid rgba(58,216,255,.14)}#psB dt{color:var(--mut)}#psB dd{margin:0;color:#f4fbff}#psB dd small{display:block;color:var(--mut);font-size:15px}#psB .tk dt{color:#ffc94a}#psB ul{margin:0;padding-left:18px}#psB a{color:var(--c);display:inline-block;padding:5px 0}
+@media (max-width:700px){#psp{width:calc(100% - 16px);top:66px;bottom:8px;padding:14px}#psB dl div{grid-template-columns:1fr}#paBtn{min-height:38px}}</style>
 <section id="dvd" class="hide" aria-label="Dividendlar"><div class="dhead"><div class="dtitle"><small>KOINOT // DIVIDENDLAR</small><h2>DIVIDEND</h2><div class="pname">Aksiyani sotmasdan keladigan pul</div></div><div class="dstats" id="dvS"></div></div>
 <div class="whatif"><label for="dvI">PUL QO'SHSAM</label><input id="dvI" type="number" inputmode="decimal" min="0" step="any" placeholder="100000"><span>so'm</span><div id="dvO"></div></div>
 <div class="dvg"><div><h3>Yillik taxmin, hozirgi aksiyalaringiz bilan</h3><div id="dvB"></div><p class="dvn" id="dvN"></p></div><div><h3>2026-yilda kelgan pul</h3><ul id="dvK"></ul></div></div></section>
@@ -414,7 +422,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
 <script src="jonli.js?v=4"></script>
-<script src="yordamchi.js?v=16"></script>
+<script src="yordamchi.js?v=17"></script>
 <script>
 const VER='2.1.6';
 try{fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER&&sessionStorage.getItem('kv')!==m[1]){sessionStorage.setItem('kv',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}catch(e){}
@@ -883,7 +891,13 @@ function drawD(){
   svg.onpointerleave=()=>{tip.classList.add('hide');cross.setAttribute('visibility','hidden');dot.setAttribute('visibility','hidden')};
 }
 const dro=new ResizeObserver(()=>{if(st.lv==='d')drawD()});dro.observe($('dChart'));
-function closeP(){['pL','pR'].forEach(id=>{$(id).classList.remove('open');$(id).classList.add('hide')});$('linkPath').setAttribute('d','');RET=null;$('retic').classList.remove('on')}
+// kompaniya pasporti: hisob yordamchi.js dagi Miya.pasport'da
+function goPas(){const it=G[st.g]&&G[st.g].items[st.k],p=it&&window.Pasport&&Pasport(it.t);if(!p)return;const L=(a,b,c,k)=>`<div${k?' class="'+k+'"':''}><dt>${esc(a)}</dt><dd>${esc(b)}${c?`<small>${esc(c)}</small>`:''}</dd></div>`,Q=(t,A)=>A.length?`<h3>${t}</h3><ul>${A.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
+  $('psT').textContent=it.t;$('psD').textContent=p.aktiv+' · '+p.sana.split('-').reverse().join('.')+(p.eskirgan?' · eskirgan, yangilash kerak':'');
+  $('psB').innerHTML=`<p class="xl">${esc(p.xulosa)}</p><h3>Kompaniya holati</h3><dl>${p.holat.map(x=>L(...x)).join('')}</dl><h3>Aksiya narxi</h3>${[p.baho,...p.narx].filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join('')}`+(p.kelishilgan.length||p.taklif.length?`<h3>Xarid zonalari</h3><dl>${p.kelishilgan.map(z=>L(num(z.narx)+" so'm · kelishilgan",z.qoldi==='0%'?'zonada':z.qoldi+' qoldi',z.sabab)).join('')}${p.taklif.map(z=>L(num(z.narx)+" so'm · taklif",z.qoldi+' qoldi',z.sabab,'tk')).join('')}</dl>`:'')+Q('Xavfi',p.xavf)+Q('Topilmagani',p.topilmadi)+`<h3>Manbalar</h3><ul>${p.manba.map(([n,u])=>/^https:/.test(u)?`<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(n)}</a></li>`:'').join('')}</ul>`;
+  $('psp').scrollTop=0;show('psp',1);$('psX').focus()}
+function closePas(){if($('psp').classList.contains('hide'))return false;show('psp',0);return true}
+function closeP(){closePas();['pL','pR'].forEach(id=>{$(id).classList.remove('open');$(id).classList.add('hide')});$('linkPath').setAttribute('d','');RET=null;$('retic').classList.remove('on')}
 function openP(gi,k){
   const g=G[gi],it=g.items[k],$v=g.cur==='$';
   ['pL','pR'].forEach(id=>{const e=$(id);e.style.setProperty('--hc',g.css);e.classList.remove('hide','open');void e.offsetWidth;e.classList.add('open')});
@@ -901,6 +915,7 @@ function openP(gi,k){
   $('pRows').querySelectorAll('[data-scr]').forEach((e,i)=>scramble(e,e.textContent,700+i*150));
   if(it.goal){const p=it.d/it.goal*100;$('pGoal').innerHTML=`<small>Maqsad: ${fmt(it.goal)} dona</small><div class="bar"><div style="width:0"></div></div><div class="kv" style="border:0"><span>${fmt(it.d)} / ${fmt(it.goal)}</span><b>${p.toFixed(1)}%</b></div>`;requestAnimationFrame(()=>requestAnimationFrame(()=>{{const b=$('pGoal').querySelector('.bar div');if(b)b.style.width=p+'%'}}))}
   else{const p=sh;$('pGoal').innerHTML=`<small>Ulush</small><div class="bar"><div style="width:0"></div></div>`;requestAnimationFrame(()=>requestAnimationFrame(()=>{{const b=$('pGoal').querySelector('.bar div');if(b)b.style.width=p+'%'}}))}
+  $('paBtn').classList.toggle('hide',!(D.pasport&&D.pasport[it.t]));
   if(it.note)decode($('pNote'),it.note,1100);else $('pNote').textContent='';
   /* gauges */
   const totAll=G.reduce((a,x)=>a+(x.cur==='$'?x.tot*USD:x.tot),0),vS=$v?it.v*USD:it.v,okc='#45f0a8',bad='#ff6a4a';
@@ -934,7 +949,7 @@ function buildRet(g,it,sh){
   $('rT').innerHTML=RET.txt.map(([t,cc],i)=>`<text data-i="${i}" style="fill:${cc}">${esc(t)}</text>`).join('');
 }
 let RET=null;
-function back(){if(st.lv==='t'){tmExit();goU();return}if(st.lv==='v'){show('dvd',0);st.lv='u';crumbs();show('uHud',1);show('radar',1);return}if(st.lv==='h'){closeD();st.lv='u';crumbs();show('uHud',1);show('radar',1);return}if(st.lv==='d')goP(st.g,st.k);else if(st.lv==='p')goG(st.g,true);else if(st.lv==='g')goU()}
+function back(){if(closePas())return;if(st.lv==='t'){tmExit();goU();return}if(st.lv==='v'){show('dvd',0);st.lv='u';crumbs();show('uHud',1);show('radar',1);return}if(st.lv==='h'){closeD();st.lv='u';crumbs();show('uHud',1);show('radar',1);return}if(st.lv==='d')goP(st.g,st.k);else if(st.lv==='p')goG(st.g,true);else if(st.lv==='g')goU()}
 
 /* ---------- input ---------- */
 let down=null,last=null,mx=0,my=0;
@@ -962,6 +977,8 @@ document.addEventListener('click',e=>{
   else if(b.dataset.go==='u')goU();else if(b.dataset.go==='g'&&st.lv==='p')goG(st.g,true);
   else if(b.id==='back')back();
   else if(b.id==='deepBtn')goD();
+  else if(b.id==='paBtn')goPas();
+  else if(b.id==='psX'){closePas();$('paBtn').focus()}
   else if(b.id==='histBtn')goH();
   else if(b.id==='dvBtn')goV();
   else if(b.id==='tmBtn')goT();
