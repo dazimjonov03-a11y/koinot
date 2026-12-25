@@ -2,8 +2,8 @@
 (root=>{
 const TEL=matchMedia('(pointer:coarse)').matches,TINCH=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const RANG={oltin:[255,186,96],moviy:[110,190,255],oq:[255,240,215],yashil:[130,235,180]};
-// to'plamlar: birinchi to'rttasi haqiqiy, qolganlari faqat kelajakda ko'rinadi. ul: kelajakdagi ulushi, bosh: qaysi bosqichda paydo bo'ladi
-const TOP=[{k:'tarbiya',n:'Tarbiya',p:[0,.74,.05],r:'oq',ul:.13},{k:'ota',n:'Otam haqida',p:[-.74,.02,.25],r:'oltin',ul:.16},{k:'suhbat',n:'Suhbatlardan',p:[.74,.02,-.25],r:'yashil',ul:.17},{k:'mahorat',n:'Mahorati',p:[0,-.74,-.05],r:'moviy',ul:.08},
+// to'plamlar: birinchi beshtasi haqiqiy, qolganlari faqat kelajakda ko'rinadi. ul: kelajakdagi ulushi, bosh: qaysi bosqichda paydo bo'ladi
+const TOP=[{k:'tarbiya',n:'Tarbiya',p:[0,.74,.05],r:'oq',ul:.13},{k:'ota',n:'Otam haqida',p:[-.74,.02,.25],r:'oltin',ul:.16},{k:'suhbat',n:'Suhbatlardan',p:[.74,.02,-.25],r:'yashil',ul:.17},{k:'mahorat',n:'Mahorati',p:[0,-.74,-.05],r:'moviy',ul:.08},{k:'bilim',n:"Ko'rganlaridan",p:[.05,.08,.84],r:'yashil',ul:.08},
   {k:'til',n:'Tillar',p:[-.50,.50,-.55],r:'oltin',ul:.14,bosh:.35},{k:'hisob',n:'Hisob va tahlil',p:[.50,.50,.55],r:'moviy',ul:.13,bosh:.6},{k:'himoya',n:'Himoya',p:[.52,-.50,-.50],r:'moviy',ul:.10,bosh:.9},{k:'oila',n:"Oila va do'stlar",p:[-.52,-.50,.50],r:'oltin',ul:.09,bosh:1.2}];
 const BOSQ=[['Hozir',0],['1 oy',90],['1 yil',1095],['Yetuk',3285]];
 const tas=(i,j)=>{const x=Math.sin(i*127.1+j*311.7)*43758.5453;return x-Math.floor(x)};
