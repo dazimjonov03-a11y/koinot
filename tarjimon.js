@@ -175,7 +175,7 @@ root.tarjimonUla=S=>{if(!S||!S.qoida||!root.jonliBoshla)return;const d=document,
   $('tjD').onclick=()=>{har=!har;xot('tjHar',har?'1':'0');harBel();ovozUla()};
   const ovozQil=y=>{tovush=y;$('tjO').setAttribute('aria-pressed',y);$('tjO').textContent=y?"O'qiyapti":"Ovozda o'qisin";ovozUla()};
   // boshqa oynadagi video ovozini mikrofonsiz olish. Asl ovozi o'sha oynada o'chadi, bu yerda past eshittiriladi
-  let DB=null;if(!root.dublyajOch)$('tjU').remove();else $('tjU').onclick=()=>{const kalit=xot('jvGemini');if(!kalit){ayt("Avval yordamchi oynasida ⋯ ichiga Gemini kalitini ulang.");return}toxta();DB=root.dublyajOch(P,{kalit,model:xot('jvModel5')||'1',asos:ov,yopildi:()=>{DB=null;$('tjU').focus()}})};
+  let DB=null;if(!root.dublyajOch)$('tjU').remove();else $('tjU').onclick=()=>{const kalit=xot('jvGemini');if(!kalit){ayt("Avval yordamchi oynasida ⋯ ichiga Gemini kalitini ulang.");return}toxta();DB=root.dublyajOch(P,{kalit,model:xot('jvModel5')||'1',asos:ov,dars:t=>{t='Otam podkastdan yoqtirgan fikr: '+String(t).slice(0,380);const A=darsOl();if(!A.includes(t)){A.push(t);xot('tjDars',JSON.stringify(A.slice(-2000)));belVaqt('tjVaqt','d:'+t);birXil();belgi()}},darsBor:t=>darsOl().includes('Otam podkastdan yoqtirgan fikr: '+String(t).slice(0,380)),yopildi:()=>{DB=null;$('tjU').focus()}})};
   let aslP=true;const videoBel=y=>{P.classList.toggle('vid',y);$('tjY').textContent=y?"Dublyajni to'xtat":'Video ovozini ol'};
   if(TEL||!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)$('tjY').classList.add('yoq');
   $('tjE').onclick=()=>{aslP=!aslP;$('tjE').setAttribute('aria-pressed',aslP);$('tjE').textContent=aslP?'Asl ovozi past':"Asl ovozi o'chiq";if(jon&&jon.asl)jon.asl(aslP?.1:0)};
