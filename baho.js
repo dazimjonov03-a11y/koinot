@@ -20,6 +20,7 @@ root.Baho=(b,p,narx)=>{if(!b||!bor(narx,b.stavka)||narx<=0)return null;const S=b
   if(bor(b.xarajat_daromad,b.roa))q('samara','Samaradorlik',orta([cl(10-(b.xarajat_daromad-30)/5),cl(b.roa*2)]),`100 so'm daromaddan ${son(b.xarajat_daromad)} so'm xarajatga ketadi, aktivlari yiliga ${vg(b.roa)} foiz foyda beradi`);
   else if(bor(b.kombinat))q('samara','Samaradorlik',5-(b.kombinat-100)*.3,`100 so'm sug'urta pulidan ${son(b.kombinat)} so'm to'lov va xarajatga ketadi, foydasi qo'yilmalaridan keladi`);
   else if(bor(b.roce))q('samara','Samaradorlik',stavkaga(b.roce),`Ishga qo'yilgan 100 so'm yiliga ${vg(b.roce)} so'm operatsion foyda beradi`);
+  else if(bor(b.fond_xarajat))q('samara','Samaradorlik',10-4*b.fond_xarajat,`Xarajatlari yiliga sof aktivlarining ${vg(b.fond_xarajat)} foizini oladi`);
   else bor(b.xarajat)?q('samara','Samaradorlik',10-(b.xarajat-30)/6,`100 ${pul} tushumdan ${son(b.xarajat)} ${pul} xarajatga ketgan${bor(b.xarajat_oldin)?`, bir yil oldin ${son(b.xarajat_oldin)} edi`:''}`):q('samara','Samaradorlik',null);
   // O'sish: har yilgi sur'at 50 foizdan ortig'i hisobga olinmaydi, osish_chegara past bazadan sakrash uchun
   if(bor(b.aktiv_osish,b.inflyatsiya))q('osish',"O'sish",5+(b.aktiv_osish-b.inflyatsiya)/5,`Sof aktivlari yillik sur'atda ${vg(b.aktiv_osish)} foiz o'sgan, inflyatsiya ${vg(b.inflyatsiya)} foiz`);
