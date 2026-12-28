@@ -503,7 +503,7 @@ function boot(D){if(BOOTED)return;BOOTED=true; // parol ikki marta yuborilsa, ik
 G=D.galaktikalar.map(g=>Object.assign({},VIS[g.id],g));
 if(D.kurs)USD=D.kurs;
 totSom=D.jami_som||G.reduce((a,g)=>a+(g.cur==='$'?g.tot*USD:g.tot),0);
-$('uUp').innerHTML='<i class="live"></i>'+esc((D.kurs?`1$ = ${fmt(D.kurs)} so'm · `:'')+'yangilandi '+D.vaqt);
+$('uUp').innerHTML='<i class="live"></i>'+esc((D.kurs?`1$ = ${fmt(D.kurs)} so'm${D.kurs_izoh?` (${D.kurs_izoh})`:''} · `:'')+'yangilandi '+D.vaqt);
 TARIX=D.tarix||[];
 $('footTxt').textContent=`Tizim yangilandi: ${D.vaqt} · GoInvest: ${(G[0].sana||'').split('-').reverse().join('.')} · Esc — orqaga · aylanish faol`;
 G.forEach(g=>g.share=(g.cur==='$'?g.tot*USD:g.tot)/totSom);
