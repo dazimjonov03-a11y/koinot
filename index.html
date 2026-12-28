@@ -139,7 +139,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 <p class="note">Sayyora kattaligi = qiymat · halqa = 100%+ foyda · nur = bugungi o'zgarish</p>
 </section>
 <style>
-#gHud{right:20px;top:86px;width:min(340px,calc(100% - 40px));max-height:calc(100% - 110px);display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden}
+#gHud{right:20px;top:86px;width:min(380px,calc(100% - 40px));max-height:calc(100% - 110px);display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden}
 #gHud h2{margin:2px 0 4px;font:900 24px Orbitron,sans-serif;letter-spacing:.14em;color:var(--hc)}
 .scroll-y{overflow-y:auto;min-height:0}
 @media (max-width:700px){#gHud{left:12px;right:12px;top:auto;bottom:12px;width:auto;max-height:46vh;padding:14px 16px}#gHud h2{font-size:20px}}
@@ -224,6 +224,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 #psB{font-size:17px;line-height:1.4}#psB h3{margin:20px 0 6px;font:600 13px Orbitron,sans-serif;color:var(--c)}#psB p{margin:0 0 6px}#psB .xl{margin:14px 0 0;padding:12px 14px;background:rgba(58,216,255,.07);font-size:19px;font-weight:600;color:#f4fbff}
 #psB dl{margin:0}#psB dl div{display:grid;grid-template-columns:220px 1fr;gap:2px 16px;padding:8px 0;border-bottom:1px solid rgba(58,216,255,.14)}#psB dt{color:var(--mut)}#psB dd{margin:0;color:#f4fbff}#psB dd small{display:block;color:var(--mut);font-size:15px}#psB .tk dt{color:#ffc94a}#psB ul{margin:0;padding-left:18px}#psB a{color:var(--c);display:inline-block;padding:5px 0}
 #psB .bt{display:grid;grid-template-columns:200px 1fr;align-items:center;gap:8px 20px}#psB .bn p{margin:0 0 14px;color:var(--mut)}#psB .bn strong{display:block;font:700 40px/1.1 Orbitron,sans-serif}#psB .bt svg{display:block;width:100%;max-width:430px;margin:0 auto}#psB .bt text{font:600 14px Rajdhani,sans-serif;fill:#e6f3ff}
+i.bb,.row i.bb{display:inline-block;width:auto;height:auto;background:none;box-shadow:none;font:600 13px/1.35 Rajdhani,sans-serif;font-style:normal;margin:0 0 0 6px;padding:0 5px;border:1px solid currentColor;border-radius:3px;letter-spacing:0}
 #psB .bq{transform-origin:205px 136px;animation:bq .7s cubic-bezier(.2,.8,.2,1) both}@keyframes bq{from{transform:scale(0);opacity:0}}
 #psB .bk{display:grid;grid-template-columns:1fr 1fr;gap:10px}#psB .bk>div{padding:10px 14px;background:rgba(58,216,255,.06)}#psB .bk b{color:var(--mut);font-weight:600}#psB .bk p{display:flex;gap:6px;margin:4px 0 0;color:#f4fbff}#psB .bk i{flex:none;min-width:32px;font-style:normal;font-weight:700}
 #psB .bl{margin-top:12px}#psB .bl>div{display:grid;grid-template-columns:120px 1fr 44px;align-items:center;gap:2px 14px;padding:8px 0;border-bottom:1px solid rgba(58,216,255,.14)}#psB .bl span{color:#f4fbff}#psB .bl u{height:6px;background:rgba(255,255,255,.08);text-decoration:none}#psB .bl s{display:block;height:100%}#psB .bl em{font-style:normal;font-weight:700;text-align:right;color:var(--mut)}#psB .bl small{grid-column:1/-1;color:var(--mut);font-size:15px}#psB .bz{margin:10px 0 0;color:var(--mut);font-size:15px}
@@ -429,8 +430,8 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 <script src="kutub/UnrealBloomPass.js"></script>
 <script src="qiyofa.js?v=8"></script>
 <script src="jonli.js?v=19"></script>
-<script src="baho.js?v=1"></script>
-<script src="yordamchi.js?v=94"></script>
+<script src="baho.js?v=2"></script>
+<script src="yordamchi.js?v=95"></script>
 <script src="xotira.js?v=1"></script>
 <script src="sahna.js?v=1"></script>
 <script src="dublyaj.js?v=12"></script>
@@ -734,12 +735,12 @@ function sunFrame(now,dt){SUN.mesh.rotation.y+=dt*.15;SUN.face.quaternion.copy(C
  const on=st.lv==='u'||st.lv==='g';SUN.flow.forEach(f=>{f.P.visible=f.ln.visible=on;if(!on)return;for(let i=0;i<f.n;i++){if(!RM)f.t[i]=(f.t[i]+dt*f.sp)%1;const t=f.t[i],b=Math.sin(Math.PI*t);f.cu.getPoint(t,FV);f.pos[i*3]=FV.x+f.o[i][0]*b;f.pos[i*3+1]=FV.y+f.o[i][1]*b;f.pos[i*3+2]=FV.z+f.o[i][2]*b}f.P.geometry.attributes.position.needsUpdate=true})}
 
 /* ---------- labels ---------- */
-const LB=[];
+const LB=[],BAL=it=>{const B=window.BahoOl&&BahoOl(D.pasport,it.t,it.pr);return B?`<i class="bb" style="color:${bahoRang(B.umumiy)}" title="Kompaniya bali">${bahoSon(B.umumiy)}</i>`:''};
 function addLabel(html,obj,lv,cls,color,dy,it){const el=document.createElement('div');el.className='lb '+(cls||'');el.style.color=color;el.innerHTML=html;$('labels').appendChild(el);LB.push({el,obj,lv,dy:dy||0,it});if(it)it.lbl=el;return el}
 {const e=addLabel(`<b style="color:${SUN.col}">${SUN.p>=0?'▲ +':'▼ −'}${Math.abs(SUN.p).toFixed(2)}%</b><span>${D.maqsad_jami?`maqsad ${(D.maqsad_jami/1e6).toFixed(D.maqsad_jami%1e6?1:0)} mln · ${Math.floor(SUN.goal*100)}%`:'butun portfel'}</span>`,SUN.grp,o=>o.lv==='u','sunl',SUN.col,MOB?30:58);LB[LB.length-1].sun=1}
 G.forEach((g,gi)=>{
   const tl=addLabel(`<small>${esc(g.name.toUpperCase())} // ${Math.round(g.share*100)}%</small><b>${g.cur==='$'?usd(g.tot)+' · '+fmt(g.tot*USD)+" so'm":fmt(g.tot)+" so'm"}</b><b style="color:${g.css};font-size:12px">${esc(g.up||'')}</b><b class="dn" style="color:${g.ch>=0?UPC:DNC}">${g.ch>=0?'▲ bugun +':'▼ bugun −'}${fmt(Math.abs(g.ch))} so'm</b>${tarixSpark(g.id,g.css)}`,g.grp,o=>o.lv==='u',"side",g.css,0);LB[LB.length-1].side=gi;
-  g.items.forEach(it=>addLabel(`<b><span style="color:inherit">${esc(it.t)}</span>${kunTag(it)}</b><span>${g.cur==='$'?usd(it.v):fmt(it.v)}${it.p!=null?` · ${it.p>=0?'+':''}${it.p.toFixed(1)}%`:''}</span>${spark(it)}`,it.mesh,o=>o.lv==='g'&&o.g===gi,'tag mini',g.css,26,it));
+  g.items.forEach(it=>addLabel(`<b><span style="color:inherit">${esc(it.t)}</span>${BAL(it)}${kunTag(it)}</b><span>${g.cur==='$'?usd(it.v):fmt(it.v)}${it.p!=null?` · ${it.p>=0?'+':''}${it.p.toFixed(1)}%`:''}</span>${spark(it)}`,it.mesh,o=>o.lv==='g'&&o.g===gi,'tag mini',g.css,26,it));
 });
 
 /* ---------- camera ---------- */
@@ -792,7 +793,7 @@ function goG(gi,fromP){
   const h=$('gHud');h.style.setProperty('--hc',g.css);
   $('gName').textContent=g.name;$('gSub').textContent=g.sub;$('gCur').textContent=g.cur==='$'?'':"so'm";$('gUp').textContent=g.up;
   const gsum=g.items.reduce((a,b)=>a+b.v,0);$('gAdv').innerHTML=advice(g);
-  $('gRows').innerHTML=g.items.map((it,k)=>`<button class="row" data-k="${k}" style="color:${g.css}"><em style="width:${(it.v/gsum*100).toFixed(1)}%"></em><span><i></i><span style="color:var(--ink)">${esc(it.t)}</span>${kunTag(it)}</span><s>${g.cur==='$'?usd(it.v):fmt(it.v)}${it.p!=null?` · <span style="color:${it.p>=0?'var(--ok)':'#ff8a5c'}">${it.p>=0?'+':''}${it.p.toFixed(1)}%</span>`:''}</s></button>`).join('');
+  $('gRows').innerHTML=g.items.map((it,k)=>`<button class="row" data-k="${k}" style="color:${g.css}"><em style="width:${(it.v/gsum*100).toFixed(1)}%"></em><span><i></i><span style="color:var(--ink)">${esc(it.t)}</span>${BAL(it)}${kunTag(it)}</span><s>${g.cur==='$'?usd(it.v):fmt(it.v)}${it.p!=null?` · <span style="color:${it.p>=0?'var(--ok)':'#ff8a5c'}">${it.p>=0?'+':''}${it.p.toFixed(1)}%</span>`:''}</s></button>`).join('');
   show('gHud',0);
   fly({t:new THREE.Vector3(...g.pos),r:MOB?(gi===0?175:110):(gi===0?130:84),th:.35+gi*.4,ph:.62,ox:MOB?0:.15,oy:MOB?.18:0},fromP?1500:2400,()=>{show('gHud',1);scramble($('gTot'),g.cur==='$'?usd(g.tot):fmt(g.tot))});
 }
