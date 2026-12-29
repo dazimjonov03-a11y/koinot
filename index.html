@@ -223,7 +223,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 #psp.hide,#paBtn.hide{display:none!important}
 #paBtn{margin-top:8px;width:100%;min-height:42px;background:rgba(69,240,168,.08);border:1px solid rgba(69,240,168,.5);color:#45f0a8;font:600 12px Orbitron,sans-serif;letter-spacing:.2em}
 #psB{font-size:17px;line-height:1.4}#psB h3{margin:20px 0 6px;font:600 13px Orbitron,sans-serif;color:var(--c)}#psB p{margin:0 0 6px}#psB .xl{margin:14px 0 0;padding:12px 14px;background:rgba(58,216,255,.07);font-size:19px;font-weight:600;color:#f4fbff}
-#psB dl{margin:0}#psB dl div{display:grid;grid-template-columns:220px 1fr;gap:2px 16px;padding:8px 0;border-bottom:1px solid rgba(58,216,255,.14)}#psB dt{color:var(--mut)}#psB dd{margin:0;color:#f4fbff}#psB dd small{display:block;color:var(--mut);font-size:15px}#psB .tk dt{color:#ffc94a}#psB ul{margin:0;padding-left:18px}#psB a{color:var(--c);display:inline-block;padding:5px 0}
+#psB .xb{padding:8px 0;border-bottom:1px solid rgba(58,216,255,.14)}#psB .xb summary{cursor:pointer;color:#f4fbff}#psB .xb p{white-space:pre-line;margin:8px 0 4px;color:#cfe3f0}#psB dl{margin:0}#psB dl div{display:grid;grid-template-columns:220px 1fr;gap:2px 16px;padding:8px 0;border-bottom:1px solid rgba(58,216,255,.14)}#psB dt{color:var(--mut)}#psB dd{margin:0;color:#f4fbff}#psB dd small{display:block;color:var(--mut);font-size:15px}#psB .tk dt{color:#ffc94a}#psB ul{margin:0;padding-left:18px}#psB a{color:var(--c);display:inline-block;padding:5px 0}
 #psB .bt{display:grid;grid-template-columns:200px 1fr;align-items:center;gap:8px 20px}#psB .bn p{margin:0 0 14px;color:var(--mut)}#psB .bn strong{display:block;font:700 40px/1.1 Orbitron,sans-serif}#psB .bt svg{display:block;width:100%;max-width:430px;margin:0 auto}#psB .bt text{font:600 14px Rajdhani,sans-serif;fill:#e6f3ff}
 i.bb,.row i.bb{display:inline-block;width:auto;height:auto;background:none;box-shadow:none;font:600 13px/1.35 Rajdhani,sans-serif;font-style:normal;margin:0 0 0 6px;padding:0 5px;border:1px solid currentColor;border-radius:3px;letter-spacing:0}
 #psB .bq{transform-origin:205px 136px;animation:bq .7s cubic-bezier(.2,.8,.2,1) both}@keyframes bq{from{transform:scale(0);opacity:0}}
@@ -433,7 +433,7 @@ i.bb,.row i.bb{display:inline-block;width:auto;height:auto;background:none;box-s
 <script src="qiyofa.js?v=8"></script>
 <script src="jonli.js?v=19"></script>
 <script src="baho.js?v=4"></script>
-<script src="yordamchi.js?v=97"></script>
+<script src="yordamchi.js?v=98"></script>
 <script src="xotira.js?v=1"></script>
 <script src="sahna.js?v=1"></script>
 <script src="dublyaj.js?v=12"></script>
@@ -442,7 +442,7 @@ i.bb,.row i.bb{display:inline-block;width:auto;height:auto;background:none;box-s
 <script src="soliq.js?v=2"></script>
 <script src="tarjimon.js?v=38"></script>
 <script>
-const VER='2.2.0';
+const VER='2.2.1';
 try{fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER&&sessionStorage.getItem('kv')!==m[1]){sessionStorage.setItem('kv',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}catch(e){}
 </script>
 <script>
@@ -929,9 +929,11 @@ function bahoP(B){if(!B)return'';const r=x=>`style="color:${bahoRang(x.v)}"`,Q=(
 // ball arxivi: har yozuvda oldingisidan farq qilgan jihatlar ko'rsatiladi
 function arxivP(A){if(!A.length)return'';const N={mustahkam:'Mustahkamlik',rentabel:'Rentabellik',samara:'Samaradorlik',osish:"O'sish",kutilma:'Kutilma',narxi:'Baholanish',dividend:'Dividend',raqobat:'Raqobat'},b=v=>v==null?"yo'q":`<i style="color:${bahoRang(v)}">${bahoSon(v)}</i>`;
   return`<h3>Ball arxivi</h3><div class="ax">${A.map((x,i)=>{const o=A[i+1],F=o?Object.keys(N).filter(k=>(x.j[k]||[null])[0]!==(o.j[k]||[null])[0]):[];return`<div><p><span>${esc(x.sana.split('-').reverse().join('.'))}</span><strong>${o?b(o.ball)+' → ':''}${b(x.ball)}</strong></p><small>${esc(x.nega||'')}</small>${F.length?`<ul>${F.map(k=>`<li>${N[k]} ${b((o.j[k]||[null])[0])} → ${b((x.j[k]||[null])[0])}</li>`).join('')}</ul>`:''}<details><summary>O'sha paytdagi raqamlar</summary><p>Aksiya narxi: ${esc(num(x.narx))}</p>${Object.keys(N).filter(k=>x.j[k]&&x.j[k][0]!=null).map(k=>`<p>${N[k]} ${b(x.j[k][0])}: ${esc(x.j[k][1]||'')}</p>`).join('')}</details></div>`}).join('')}</div>`}
+function xabarP(t){const a=/^.{4,}P$/.test(t)&&t!=='UZINP'?t.slice(0,-1):t,L=((D.yangilik||{}).q||{})[t]||((D.yangilik||{}).q||{})[a]||[],R=L.filter(q=>q.r||q.x).slice(0,5),H=(D.huquqlar||[]).filter(q=>q.t===t||q.t===a);
+  return(H.length?`<h3>Sizning huquqingiz</h3>${H.map(q=>`<p class="xl">${esc(q.nom)}</p><dl>${q.qator.map(([x,y])=>`<div><dt>${esc(x)}</dt><dd>${esc(y)}</dd></div>`).join('')}</dl>`).join('')}`:'')+(R.length?`<h3>Rasmiy xabarlar</h3>${R.map(q=>`<details class="xb"><summary>${esc(q.v.slice(8,10)+'.'+q.v.slice(5,7))} · ${esc(q.s)}</summary>${q.x?`<p>${esc(q.x)}</p>`:''}<a href="${/^https:/.test(q.u)?esc(q.u):'#'}" target="_blank" rel="noopener noreferrer">${esc(q.m)}</a></details>`).join('')}`:'')}
 function goPas(){const it=G[st.g]&&G[st.g].items[st.k],p=it&&window.Pasport&&Pasport(it.t);if(!p)return;const L=(a,b,c,k)=>`<div${k?' class="'+k+'"':''}><dt>${esc(a)}</dt><dd>${esc(b)}${c?`<small>${esc(c)}</small>`:''}</dd></div>`,Q=(t,A)=>A.length?`<h3>${t}</h3><ul>${A.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
   $('psT').textContent=it.t;$('psD').textContent=p.aktiv+' · '+p.sana.split('-').reverse().join('.')+(p.eskirgan?' · eskirgan, yangilash kerak':'');
-  $('psB').innerHTML=`<p class="xl">${esc(p.xulosa)}</p>${bahoP(p.ball)}${arxivP(p.arxiv)}${p.holat.length?`<h3>Kompaniya holati</h3><dl>${p.holat.map(x=>L(...x)).join('')}</dl>`:''}${[p.baho,...p.narx].some(Boolean)?`<h3>Aksiya narxi</h3>${[p.baho,...p.narx].filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join('')}`:''}`+(p.kelishilgan.length||p.taklif.length?`<h3>Xarid zonalari</h3><dl>${p.kelishilgan.map(z=>L(num(z.narx)+" so'm · kelishilgan",z.qoldi==='0%'?'zonada':z.qoldi+' qoldi',z.sabab)).join('')}${p.taklif.map(z=>L(num(z.narx)+" so'm · taklif",z.qoldi+' qoldi',z.sabab,'tk')).join('')}</dl>`:'')+Q('Xavfi',p.xavf)+Q('Topilmagani',p.topilmadi)+`<h3>Manbalar</h3><ul>${p.manba.map(([n,u])=>/^https:/.test(u)?`<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(n)}</a></li>`:'').join('')}</ul>`;
+  $('psB').innerHTML=`<p class="xl">${esc(p.xulosa)}</p>${xabarP(it.t)}${bahoP(p.ball)}${arxivP(p.arxiv)}${p.holat.length?`<h3>Kompaniya holati</h3><dl>${p.holat.map(x=>L(...x)).join('')}</dl>`:''}${[p.baho,...p.narx].some(Boolean)?`<h3>Aksiya narxi</h3>${[p.baho,...p.narx].filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join('')}`:''}`+(p.kelishilgan.length||p.taklif.length?`<h3>Xarid zonalari</h3><dl>${p.kelishilgan.map(z=>L(num(z.narx)+" so'm · kelishilgan",z.qoldi==='0%'?'zonada':z.qoldi+' qoldi',z.sabab)).join('')}${p.taklif.map(z=>L(num(z.narx)+" so'm · taklif",z.qoldi+' qoldi',z.sabab,'tk')).join('')}</dl>`:'')+Q('Xavfi',p.xavf)+Q('Topilmagani',p.topilmadi)+`<h3>Manbalar</h3><ul>${p.manba.map(([n,u])=>/^https:/.test(u)?`<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(n)}</a></li>`:'').join('')}</ul>`;
   $('psp').scrollTop=0;show('psp',1);$('psX').focus()}
 function closePas(){if($('psp').classList.contains('hide'))return false;show('psp',0);return true}
 function closeP(){closePas();['pL','pR'].forEach(id=>{$(id).classList.remove('open');$(id).classList.add('hide')});$('linkPath').setAttribute('d','');RET=null;$('retic').classList.remove('on')}
